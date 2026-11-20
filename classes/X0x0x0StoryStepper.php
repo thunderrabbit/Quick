@@ -7,14 +7,14 @@
 // crossing a marker OPENs a nested story or CLOSEs one.
 //
 // Committer walks the story BACKWARD, so it hits markers in reverse of reading:
-// the reader's <<<SURFACE (nested's END) is hit FIRST → OPEN; the reader's
-// DIVE>>> (nested's START / the dive word) is hit LAST → CLOSE.
+// the reader's <<<Label (nested's END) is hit FIRST → OPEN; the reader's
+// >>>Label (nested's START / the dive word) is hit LAST → CLOSE.
 //
 // Returned step (assoc array):
 //   ['done' => true]
 //   ['done'=>false, 'action'=>'COMMIT', 'word'=>w]
-//   ['done'=>false, 'action'=>'OPEN',  'word'=>w, 'child'=>b, 'parent'=>p]  (<<<SURFACE)
-//   ['done'=>false, 'action'=>'CLOSE', 'word'=>w, 'child'=>b, 'parent'=>p]  (DIVE>>>; w rides on the merge)
+//   ['done'=>false, 'action'=>'OPEN',  'word'=>w, 'child'=>b, 'parent'=>p]  (<<<Label)
+//   ['done'=>false, 'action'=>'CLOSE', 'word'=>w, 'child'=>b, 'parent'=>p]  (>>>Label; w rides on the merge)
 //
 // Pure read of git + story; the caller performs the side effects.
 class X0x0x0StoryStepper

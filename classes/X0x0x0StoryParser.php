@@ -8,8 +8,14 @@
 //                     committer can stay stateless across invocations).
 //
 // Marker syntax (validated, tag-style, LIFO):
-//   DIVE>>>(Label)        opens a nested story
-//   <<<SURFACE(/Label)    closes it (must match the open Label on top)
+//   >>>Label        dives into a nested story
+//   <<<Label        surfaces from it (must match the open Label on top)
+//
+// The bracket direction carries the meaning, so the Label replaces the
+// old DIVE / SURFACE words entirely. A marker is alone on its own line.
+// Labels are slugs: [A-Za-z0-9][A-Za-z0-9_-]* (they end up in git ref
+// names, e.g. hold/lvl00_story1). A line starting with >>> or <<< that
+// is not a well-formed marker is an error, never a story word.
 //
 // This class has no Config/DB/web dependency, so it runs anywhere PHP + git do.
 class X0x0x0StoryParser
@@ -44,7 +50,7 @@ class X0x0x0StoryParser
             if ($trim === '') {
                 $this->pushToken("　", $pending);
                 $pending = null;
-            } elseif (preg_match('/^DIVE>>>\((.+)\)$/', $trim, $m)) {
+            } elseif (preg_match('/^>>>([A-Za-z0-9][A-Za-z0-9_-]*)$/', $trim, $m)) {
                 $this->guardPending($pending);
                 $label  = $m[1];
                 $parent = empty($stack) ? 'master' : end($stack)['child'];
@@ -53,17 +59,21 @@ class X0x0x0StoryParser
                 $entry   = ['label' => $label, 'child' => $child, 'parent' => $parent];
                 $stack[] = $entry;
                 $pending = ['action' => 'DIVE'] + $entry;
-            } elseif (preg_match('#^<<<SURFACE\(/(.+)\)$#', $trim, $m)) {
+            } elseif (preg_match('/^<<<([A-Za-z0-9][A-Za-z0-9_-]*)$/', $trim, $m)) {
                 $this->guardPending($pending);
                 $label = $m[1];
                 if (empty($stack)) {
-                    throw new Exception("SURFACE(/$label) with no open DIVE");
+                    throw new Exception("<<<$label with no open >>> marker");
                 }
                 $top = array_pop($stack);
                 if ($top['label'] !== $label) {
-                    throw new Exception("marker mismatch: SURFACE(/$label) tried to close DIVE({$top['label']})");
+                    throw new Exception("marker mismatch: <<<$label tried to close >>>{$top['label']}");
                 }
                 $pending = ['action' => 'SURFACE'] + $top;
+            } elseif (str_starts_with($trim, '>>>') || str_starts_with($trim, '<<<')) {
+                throw new Exception("malformed marker (want >>>Label or <<<Label, slug only): $trim");
+            } elseif (preg_match('/DIVE>>>|<<<SURFACE/', $trim)) {
+                throw new Exception("old marker syntax (DIVE>>> / <<<SURFACE) is no longer supported, use >>>Label / <<<Label: $trim");
             } else {
                 foreach (preg_split('/\s+/', $trim) as $w) {
                     if ($w === '') {
@@ -76,7 +86,7 @@ class X0x0x0StoryParser
         }
 
         if (!empty($stack)) {
-            throw new Exception("unclosed DIVE(s): " . implode(', ', array_column($stack, 'label')));
+            throw new Exception("unclosed >>> marker(s): " . implode(', ', array_column($stack, 'label')));
         }
     }
 
@@ -92,9 +102,10 @@ class X0x0x0StoryParser
     private function guardPending(?array $pending): void
     {
         if ($pending !== null) {
+            $arrow = $pending['action'] === 'DIVE' ? '>>>' : '<<<';
             throw new Exception(
                 "two markers with no word between is not supported yet: " .
-                "{$pending['action']}({$pending['label']})"
+                "$arrow{$pending['label']}"
             );
         }
     }
