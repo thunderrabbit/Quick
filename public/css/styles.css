@@ -80,10 +80,77 @@ body {
     background-color: #e0e0e0;
 }
 
+* {
+    box-sizing: border-box;
+}
+
+.PageWrapper {
+    max-width: 100%;
+}
+
+.PageInput input[type="text"]#title,
+.PageInput input[type="text"]#tags,
+.contentWrapper textarea {
+    width: 100%;
+    max-width: 100%;
+}
+
+.contentWrapper textarea {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+pre {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
 @media (max-width: 600px) {
     .PageWrapper {
         width: 100%;
         padding: 0 15px;
+    }
+
+    .PagePanel {
+        padding: 10px 0;
+    }
+
+    .PageInput input[type="text"] {
+        max-width: 100%;
+        font-size: 16px; /* stops iOS zooming in on focus */
+    }
+
+    #dp {
+        width: 100%;
+        margin-top: 5px;
+    }
+
+    .PageRow a,
+    .PagePanel p {
+        overflow-wrap: anywhere;
+    }
+
+    .greyishBtn {
+        width: 100%;
+        padding: 14px 20px;
+    }
+
+    /* Tag buttons become a row above the textarea instead of a column beside it */
+    .contentWrapper {
+        flex-direction: column;
+    }
+
+    .contentWrapper textarea {
+        width: 100%;
+        min-height: 60vh;
+        font-size: 16px;
+    }
+
+    .quickTagSidebar {
+        flex-direction: row;
+        flex-wrap: wrap;
+        position: static;
+        margin: 0 0 8px 0;
     }
 }
 
