@@ -56,9 +56,7 @@ if ($is_logged_in->isLoggedIn()) {
 
     $page = new \Template(config: $config);
 
-    if (isset($gitLog)) {
-        $page->set(name: "gitLog", value: $gitLog);
-    }
+    $page->set(name: "gitLog", value: $gitLog);
     $page->set(name: "entry_time", value: "");  // index.tpl.php expects this
     $page->set(name: "entry_date", value: "");  // index.tpl.php expects this
     $page->set(name: "entry_title", value: "");  // index.tpl.php expects this
