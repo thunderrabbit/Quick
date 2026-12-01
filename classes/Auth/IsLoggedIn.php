@@ -128,7 +128,7 @@ class IsLoggedIn
      * Looks up hashed password for email, and checks it against the password provided
      * @param $email
      * @param $password
-     * @return bool
+     * @return int
      */
     private function checkPHPHashedPassword($email, $password): int
     {
