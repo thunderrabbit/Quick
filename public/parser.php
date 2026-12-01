@@ -3,6 +3,8 @@
 // Extract DreamHost project root: /home/username/domain.com
 preg_match('#^(/home/[^/]+/[^/]+)#', __DIR__, $matches);
 include_once $matches[1] . '/prepend.php';
+// prepend.php creates these; PHPStan can't follow a computed include path.
+/** @var \Config $config */
 
 if (!isset($mla_request->get['file'])) {
     die("Missing file parameter.");

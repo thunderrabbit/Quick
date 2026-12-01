@@ -97,33 +97,19 @@ class Request
         $_REQUEST;
         $_SERVER;
 
-        if (isset($_COOKIE)) {
-            $this->cookie = $_COOKIE;
-        }
+        $this->cookie = $_COOKIE;
 
-        if (isset($_ENV)) {
-            $this->env = $_ENV;
-        }
+        $this->env = $_ENV;
 
-        if (isset($_FILES)) {
-            $this->files = $_FILES;
-        }
+        $this->files = $_FILES;
 
-        if (isset($_GET)) {
-            $this->get = $_GET;
-        }
+        $this->get = $_GET;
 
-        if (isset($_POST)) {
-            $this->post = $_POST;
-        }
+        $this->post = $_POST;
 
-        if (isset($_REQUEST)) {
-            $this->request = $_REQUEST;
-        }
+        $this->request = $_REQUEST;
 
-        if (isset($_SERVER)) {
-            $this->server = $_SERVER;
-        }
+        $this->server = $_SERVER;
     }
 
     /**

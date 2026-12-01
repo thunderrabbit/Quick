@@ -4,6 +4,9 @@ namespace Database;
 
 class Database implements DbInterface
 {
+    /** MySQL error number for a duplicate key (ER_DUP_ENTRY). */
+    private const ERROR_DUPLICATE_KEY = 1062;
+
     private $charEncoding = "UTF8";
     private $dbObj;
     private $host;
@@ -124,7 +127,7 @@ class Database implements DbInterface
 
         $stmt->execute();
         if ($this->dbObj->errno != 0) {
-            if ($this->dbObj->errno == ERROR_DUPLICATE_KEY) {
+            if ($this->dbObj->errno == self::ERROR_DUPLICATE_KEY) {
                 throw new \Database\EDuplicateKey($this->dbObj->error);
             } else {
                 throw new \Database\EDatabaseException($this->dbObj->error);
