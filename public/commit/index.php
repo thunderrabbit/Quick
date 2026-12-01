@@ -4,6 +4,8 @@
 // Extract DreamHost project root: /home/username/domain.com
 preg_match('#^(/home/[^/]+/[^/]+)#', __DIR__, $matches);
 include_once $matches[1] . '/prepend.php';
+// prepend.php creates these; PHPStan can't follow a computed include path.
+/** @var \Config $config */
 
 // Use the repository path from the config
 $repositoryPath = $config->post_path_journal;
