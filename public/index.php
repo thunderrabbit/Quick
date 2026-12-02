@@ -13,7 +13,8 @@ include_once $matches[1] . '/prepend.php';
 // Use the repository path from the config
 $repositoryPath = $config->post_path_journal;
 
-$debugLevel = intval(value: $_GET['debug'] ?? 0);
+$debugSent = $_GET['debug'] ?? 0;
+$debugLevel = is_numeric($debugSent) ? (int) $debugSent : 0;
 if ($debugLevel > 0) {
     echo "<pre>Debug Level: $debugLevel</pre>";
 }
