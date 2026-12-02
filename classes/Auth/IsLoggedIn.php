@@ -17,7 +17,6 @@ class IsLoggedIn
 
     private int $who_is_logged_in = 0;
 
-    private string $session_variable = 'login';   // must match the one in \UserAuthentication
     private string $cookie_name = 'quill';
     private \Database\Database $di_dbase;
 
