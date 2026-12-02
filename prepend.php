@@ -87,10 +87,8 @@ function print_rob(mixed $object, bool $exit = true): void
 // 500 and the missing path goes to the error log, not to the page.
 $config = new \Config();
 
-$mla_database = \Base::getDB($config);
-
 $is_logged_in = new \Auth\IsLoggedIn(
-    $mla_database,
+    new \Database\PasswordRepository(\Base::getPDO($config)),
     new \Auth\LoginThrottle(\Base::getPDO($config)),
     new \Database\CookieRepository(\Base::getPDO($config)),
 );
