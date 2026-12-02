@@ -1,7 +1,8 @@
 # Static analysis, run in Docker by ~/work/rob/standards-mcp/run-phpstan.sh.
 parameters:
-    # Climbed from 0 to 4 so the no_dynamic_properties check can tell; no baseline.
-    level: 4
+    # No baseline. Reached 3 so the no_dynamic_properties check can tell, then
+    # climbs a level at a time on the PHPStan track of mg's standards page.
+    level: 5
     paths:
         - classes
         - public
