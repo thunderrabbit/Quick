@@ -42,6 +42,10 @@ class JournalEntryLister
         $iterator = new RecursiveIteratorIterator($directory);
 
         foreach ($iterator as $fileInfo) {
+            // The iterator's type doesn't say what it yields; it is SplFileInfo.
+            if (!$fileInfo instanceof SplFileInfo) {
+                continue;
+            }
             if (!$fileInfo->isFile()) {
                 if ($this->debugLevel >= 5) {
                     print_rob("Skipping what is not a file", false);
