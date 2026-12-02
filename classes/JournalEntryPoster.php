@@ -21,9 +21,9 @@ class JournalEntryPoster
             print_rob(object: $post_array, exit: false);
         }
 
-        $title = trim($post_array['title'] ?? '');
-        $content = trim($post_array['post_content'] ?? '');
-        if ($title === '' && $content === '') {
+        $title = $this->field($post_array, 'title');
+        $content = $this->field($post_array, 'post_content');
+        if (trim($title) === '' && trim($content) === '') {
             return false;
         }
 
@@ -39,12 +39,11 @@ class JournalEntryPoster
     Just a simple matter of programming!
 ) */
         // Parse the date and time
-        $date = $post_array['date'];
-        $time = $post_array['time'];
-        $title = $post_array['title'];
-        $tags = $post_array['tags'];
+        $date = $this->field($post_array, 'date');
+        $time = $this->field($post_array, 'time');
+        $tags = $this->field($post_array, 'tags');
         // remove ^M from the end of the lines of the content
-        $content = preg_replace(pattern: "/\r/", replacement: "", subject: $post_array['post_content']);
+        $content = str_replace(search: "\r", replace: "", subject: $content);
 
         $file_path = $this->createFilePath(title: $title, date: $date, config: $config);
 
@@ -53,7 +52,7 @@ class JournalEntryPoster
             date: $date,
             time: $time,
             tags: $tags,
-            offset: (string) ($post_array['tz_offset'] ?? ''),
+            offset: $this->field($post_array, 'tz_offset'),
         );
 
         // Create file path if it doesn't exist
@@ -77,6 +76,18 @@ class JournalEntryPoster
         $this->post_path = str_replace(search: $config->post_path_journal, replace: "", subject: $file_path);
 
         return true;
+    }
+
+    /**
+     * One field of the posted form as text. A field that was not sent, or
+     * came as an array (name[]=...), counts as empty.
+     *
+     * @param array<string, mixed> $post_array the posted form
+     */
+    private function field(array $post_array, string $name): string
+    {
+        $value = $post_array[$name] ?? '';
+        return is_string($value) ? $value : '';
     }
 
     private function createFrontMatter(string $title, string $date, string $time, string $tags, string $offset = ''): string

@@ -16,8 +16,12 @@ $repositoryPath = $config->post_path_journal;
 // Change directory to the repository path
 chdir(directory: $repositoryPath);
 
+// The form posts its debug level; a plain page load takes it from the URL.
+$debugSent = $mla_request->post ? ($mla_request->post['debug'] ?? 0) : ($mla_request->get['debug'] ?? 0);
+$debugLevel = is_numeric($debugSent) ? (int) $debugSent : 0;
+
 if ($mla_request->post) {
-    $postifier = new \JournalEntryPoster(debug: (int)($mla_request->post['debug'] ?? 0));
+    $postifier = new \JournalEntryPoster(debug: $debugLevel);
     $okay = $postifier->createPost(config: $config, post_array: $mla_request->post);
     if ($okay) {
         $post_path = $postifier->post_path;
@@ -26,7 +30,7 @@ if ($mla_request->post) {
 
         // Instantiate TempOSpooner without parameters
         $tempOSpooner = new TempOSpooner(
-            debugLevel: $mla_request->post['debug'],
+            debugLevel: $debugLevel,
         );
 
         // Get git status to check for uncommitted changes
@@ -39,7 +43,7 @@ if ($mla_request->post) {
     }
 } else {
     $tempOSpooner = new TempOSpooner(
-        debugLevel: $mla_request->get['debug'] ?? 0,
+        debugLevel: $debugLevel,
     );
 
     // Get git status to check for uncommitted changes
@@ -55,15 +59,18 @@ $date = ""; // keep set() from crying
 $tags = ""; // keep set() from crying
 $text = "";
 
-if (isset($_SESSION['edit_post_data'])) {
-    $editData = $_SESSION['edit_post_data'];      // Grab parsed data
-    unset($_SESSION['edit_post_data']);           // Prevent reloading on refresh
+$editData = $_SESSION['edit_post_data'] ?? null;   // Grab parsed data
+unset($_SESSION['edit_post_data']);                // Prevent reloading on refresh
 
-    $title = $editData['title'] ?? '';
-    $time = $editData['time'] ?? '';
-    $date = $editData['date'] ?? '';
-    $tags = $editData['tags'] ?? '';
-    $text = $editData['post_content'] ?? '';       // Set the `$text` var used by your <textarea>
+// parser.php stores an array of strings; anything else counts as empty.
+if (is_array($editData)) {
+    $asText = fn(mixed $value): string => is_string($value) ? $value : '';
+
+    $title = $asText($editData['title'] ?? '');
+    $time = $asText($editData['time'] ?? '');
+    $date = $asText($editData['date'] ?? '');
+    $tags = $asText($editData['tags'] ?? '');
+    $text = $asText($editData['post_content'] ?? '');   // Set the `$text` var used by your <textarea>
 }
 
 $page = new \Template(config: $config);
