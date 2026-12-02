@@ -79,7 +79,7 @@ class JournalEntryParser
                     if (preg_match_all('/"((?:[^"\\\\]|\\\\.)*)"/', $value, $quoted)) {
                         $tags = array_map(\YamlString::unquote(...), $quoted[1]);
                     } else {
-                        $tags = array_map(fn($t) => trim($t, '" '), explode(',', $value));
+                        $tags = array_map(fn($t): string => trim($t, '" '), explode(',', $value));
                     }
                     $data[$key] = $tags;
                 }
