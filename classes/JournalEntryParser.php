@@ -4,11 +4,8 @@ declare(strict_types=1);
 
 class JournalEntryParser
 {
-    private string $filePath;
-
-    public function __construct(string $filePath)
+    public function __construct(private string $filePath)
     {
-        $this->filePath = $filePath;
     }
 
     /**
