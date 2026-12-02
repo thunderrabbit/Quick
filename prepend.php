@@ -82,6 +82,9 @@ function print_rob($object, $exit = true)
     }
 }
 
+// classes/Config.php is not in the repo. When it is missing the autoloader
+// throws \Exception; that is left uncaught on purpose, so a visitor gets a
+// 500 and the missing path goes to the error log, not to the page.
 $config = new \Config();
 
 $mla_database = \Base::getDB($config);
