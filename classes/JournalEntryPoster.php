@@ -11,7 +11,7 @@ class JournalEntryPoster
 
     /**
      * Create a post
-     * @param array<string, mixed> $post_array the posted form
+     * @param array<int|string, mixed> $post_array the posted form
      * @return bool true if post was created
      */
     public function createPost(\Config $config, array $post_array): bool
@@ -82,7 +82,7 @@ class JournalEntryPoster
      * One field of the posted form as text. A field that was not sent, or
      * came as an array (name[]=...), counts as empty.
      *
-     * @param array<string, mixed> $post_array the posted form
+     * @param array<int|string, mixed> $post_array the posted form
      */
     private function field(array $post_array, string $name): string
     {
