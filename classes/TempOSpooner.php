@@ -28,7 +28,7 @@ class TempOSpooner
                     $returnVar = exec("git add " . escapeshellarg(arg: $filePath), $output);
                 if (!empty($returnVar)) {
                     $errorOutput = implode(separator: "\n", array: $output);  // Merge all lines of output into a single string
-                    throw new Exception(message: "Failed to add file to git: " . ($errorOutput ?: "No output returned") . ($returnVar ? " (Return code: $returnVar)" : ""));
+                    throw new Exception(message: "Failed to add file to git: " . ($errorOutput ?: "No output returned") . " (Return code: $returnVar)");
                 } else {
                     if ($this->debugLevel > 3) {
                         echo "<p>Successfully added $filePath to git repository\n</p>";
