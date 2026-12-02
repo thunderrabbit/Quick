@@ -75,7 +75,11 @@ class X0x0x0StoryParser
             } elseif (preg_match('/DIVE>>>|<<<SURFACE/', $trim)) {
                 throw new Exception("old marker syntax (DIVE>>> / <<<SURFACE) is no longer supported, use >>>Label / <<<Label: $trim");
             } else {
-                foreach (preg_split('/\s+/', $trim) as $w) {
+                $words = preg_split('/\s+/', $trim);
+                if ($words === false) {
+                    throw new Exception("could not split a story line into words: $trim");
+                }
+                foreach ($words as $w) {
                     if ($w === '') {
                         continue;
                     }
