@@ -14,7 +14,6 @@ class Database implements DbInterface
     private $passwd;
     private $dbname;
     private $tz_offset = false;
-    private $persistant;
     private $affected_rows;
 
     public function __construct($host, $username, $passwd, $dbname = '', $charEncoding = 'UTF8')
@@ -24,11 +23,6 @@ class Database implements DbInterface
         $this->passwd = $passwd;
         $this->dbname = $dbname;
         $this->charEncoding = $charEncoding;
-        if ($this->dbname && strtolower(substr($this->dbname, 0, 2)) == "p:") {
-            $this->persistant = true;
-        } else {
-            $this->persistant = false;
-        }
     }
 
 // end __construct
@@ -41,10 +35,10 @@ class Database implements DbInterface
         if (!$this->dbObj instanceof \mysqli || $this->dbObj->connect_errno) {
             $this->dbObj = new \mysqli($this->host, $this->username, $this->passwd, $this->dbname);
 
-            if (!is_object($this->dbObj) || $this->dbObj->connect_error) {
+            if ($this->dbObj->connect_error) {
                 sleep(1);
                 $this->dbObj = new \mysqli($this->host, $this->username, $this->passwd, $this->dbname);
-                if (!is_object($this->dbObj) || $this->dbObj->connect_error) {
+                if ($this->dbObj->connect_error) {
                     throw new \Database\EDatabaseException("Could not connect to server after trying with 1s sleep (" . $this->dbObj->errno . ") " . $this->dbObj->error);
                 } else {
                     $this->setEncoding($this->charEncoding);
