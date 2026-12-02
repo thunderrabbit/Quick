@@ -23,7 +23,7 @@ $appRoot = dirname(__DIR__);            // portable: works on server and on Lemu
 
 require_once $appRoot . "/classes/Mlaphp/Autoloader.php";
 $autoloader = new \Mlaphp\Autoloader();
-spl_autoload_register(array($autoloader, "load"));
+spl_autoload_register($autoloader->load(...));
 require_once $appRoot . "/classes/X0x0x0StoryParser.php";
 require_once $appRoot . "/classes/X0x0x0StoryStepper.php";
 
