@@ -9,6 +9,7 @@ include_once $matches[1] . '/prepend.php';
 // prepend.php creates these; PHPStan can't follow a computed include path.
 /** @var \Config $config */
 /** @var \Mlaphp\Request $mla_request */
+/** @var \Security\CSRFProtectaroo $csrfProtect */
 
 // Use the repository path from the config
 $repositoryPath = $config->post_path_journal;
@@ -73,7 +74,7 @@ if (is_array($editData)) {
     $text = $asText($editData['post_content'] ?? '');   // Set the `$text` var used by your <textarea>
 }
 
-$page = new \Template(config: $config);
+$page = new \Template(config: $config, csrf: $csrfProtect);
 if (isset($post_path)) {
     $page->set(name: "post_path", value: $post_path);
 }

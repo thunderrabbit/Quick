@@ -86,7 +86,7 @@ $is_logged_in->resumeFromCookie($mla_request);
 
 // /login/ defines LOGIN_PAGE: it is where the form below posts to.
 if (!$is_logged_in->isLoggedIn() && !defined('LOGIN_PAGE')) {
-    $page = new \Template(config: $config);
+    $page = new \Template(config: $config, csrf: $csrfProtect);
     $page->setTemplate("login/index.tpl.php");
     $page->echoToScreen();
     exit;

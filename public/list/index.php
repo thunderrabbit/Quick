@@ -8,8 +8,9 @@ include_once $matches[1] . '/prepend.php';
 // prepend.php creates these; PHPStan can't follow a computed include path.
 /** @var \Config $config */
 /** @var \Mlaphp\Request $mla_request */
+/** @var \Security\CSRFProtectaroo $csrfProtect */
 
-$page = new \Template(config: $config);
+$page = new \Template(config: $config, csrf: $csrfProtect);
 
 $debugSent = $mla_request->get['debug'] ?? 0;
 $debug = is_numeric($debugSent) ? (int) $debugSent : 0;

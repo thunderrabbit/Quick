@@ -9,8 +9,9 @@ include_once $matches[1] . '/prepend.php';
 // prepend.php creates these; PHPStan can't follow a computed include path.
 /** @var \Config $config */
 /** @var \Auth\IsLoggedIn $is_logged_in */
+/** @var \Security\CSRFProtectaroo $csrfProtect */
 
 $is_logged_in->logout();
-$page = new \Template(config: $config);
+$page = new \Template(config: $config, csrf: $csrfProtect);
 $page->setTemplate(template_file: "logout/index.tpl.php");
 $page->echoToScreen();
