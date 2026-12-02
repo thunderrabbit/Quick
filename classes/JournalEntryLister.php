@@ -109,7 +109,9 @@ class JournalEntryLister
      */
     private function extractTitle(string $filename): string
     {
-        $name = preg_replace('/^\d{2}/', '', pathinfo($filename, PATHINFO_FILENAME));
+        $name = pathinfo($filename, PATHINFO_FILENAME);
+        // preg_replace() gives null when it fails; keep the day digits then.
+        $name = preg_replace('/^\d{2}/', '', $name) ?? $name;
         $name = str_replace('-', ' ', $name);
         return ucfirst($name);
     }
