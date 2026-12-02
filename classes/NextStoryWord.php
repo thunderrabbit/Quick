@@ -1,6 +1,6 @@
 <?php
 
-class NextStoryWord
+class NextStoryWord implements \Stringable
 {
     /** @var list<string> recent commit subjects, newest first */
     private array $gitLogEntries;
