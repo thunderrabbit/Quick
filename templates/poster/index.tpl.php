@@ -185,7 +185,7 @@
             }
             ?>
                 <form action="/commit/" id="commit" class="mainForm" method="POST">
-                    <?= csrf_field() ?>
+                    <?= $csrf->field() ?>
                     <fieldset>
                         <div class="PageRow noborder">
                             <input type="submit" value="Commit Changes"
@@ -232,7 +232,7 @@
             <?php endif; ?>
 
             <form action="/poster/" id="valid" class="mainForm" method="POST">
-                <?= csrf_field() ?>
+                <?= $csrf->field() ?>
                 <fieldset>
                     <div class="PageRow noborder">
                         <input type="submit" value="Save" class="greyishBtn submitForm" />

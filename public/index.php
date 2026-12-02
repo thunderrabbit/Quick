@@ -9,6 +9,7 @@ include_once $matches[1] . '/prepend.php';
 // prepend.php creates these; PHPStan can't follow a computed include path.
 /** @var \Config $config */
 /** @var \Auth\IsLoggedIn $is_logged_in */
+/** @var \Security\CSRFProtectaroo $csrfProtect */
 
 // Use the repository path from the config
 $repositoryPath = $config->post_path_journal;
@@ -60,7 +61,7 @@ if ($is_logged_in->isLoggedIn()) {
         10
     );
 
-    $page = new \Template(config: $config);
+    $page = new \Template(config: $config, csrf: $csrfProtect);
 
     $page->set(name: "gitLog", value: $gitLog);
     $page->set(name: "entry_time", value: "");  // index.tpl.php expects this
@@ -76,7 +77,7 @@ if ($is_logged_in->isLoggedIn()) {
     $page->setTemplate(template_file: "poster/index.tpl.php");
     $page->echoToScreen();
 } else {
-    $page = new \Template(config: $config);
+    $page = new \Template(config: $config, csrf: $csrfProtect);
     $page->setTemplate(template_file: "login/index.tpl.php");
     $page->echoToScreen();
 }

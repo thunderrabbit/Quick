@@ -17,7 +17,7 @@
                     <p class="login-error"><?= htmlspecialchars($login_error) ?></p>
                 <?php endif; ?>
                 <form action="/login/" id="valid" class="mainForm" method="POST">
-                    <?= csrf_field() ?>
+                    <?= $csrf->field() ?>
                     <fieldset>
                         <div class="PageRow noborder">
                             <label for="req1">Username:</label>

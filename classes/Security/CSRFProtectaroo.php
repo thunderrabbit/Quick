@@ -20,7 +20,7 @@ use Mlaphp\Request;
  *
  * prepend.php instantiates this once and calls validateRequest() before any
  * page code runs, so a handler cannot forget the check. Templates emit the
- * hidden field with csrf_field(); fetch() callers send the X-CSRF-Token
+ * hidden field with $csrf->field(); fetch() callers send the X-CSRF-Token
  * header instead (see the pull button in templates/poster/index.tpl.php).
  */
 class CSRFProtectaroo
@@ -104,7 +104,7 @@ class CSRFProtectaroo
     }
 
     /**
-     * The hidden input for a POST form. Templates call csrf_field().
+     * The hidden input for a POST form. Templates write $csrf->field().
      */
     public function field(): string
     {

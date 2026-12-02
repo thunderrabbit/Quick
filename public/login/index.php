@@ -14,6 +14,7 @@ include_once $matches[1] . '/prepend.php';
 /** @var \Config $config */
 /** @var \Auth\IsLoggedIn $is_logged_in */
 /** @var \Mlaphp\Request $mla_request */
+/** @var \Security\CSRFProtectaroo $csrfProtect */
 
 if ($is_logged_in->isLoggedIn()) {
     // Already in (remember-me cookie, or the POST below on a previous request).
@@ -47,7 +48,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     };
 }
 
-$page = new \Template(config: $config);
+$page = new \Template(config: $config, csrf: $csrfProtect);
 $page->setTemplate("login/index.tpl.php");
 $page->set(name: "login_error", value: $login_error);
 $page->echoToScreen();

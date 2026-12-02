@@ -177,7 +177,7 @@ which defines `LOGIN_PAGE` before including it.
   `Auth\CookieOptions`: Secure, HttpOnly, SameSite=Lax.
 - **CSRF.** One token per session (`Security\CSRFProtectaroo`), checked in
   `prepend.php` on every non-GET before page code runs. Forms emit
-  `<?= csrf_field() ?>`; fetch() sends `X-CSRF-Token: <?= json_encode(csrf_token()) ?>`.
+  `<?= $csrf->field() ?>`; fetch() sends `X-CSRF-Token: <?= json_encode(csrf_token()) ?>`.
   A new POST form without it gets a 403. Do not switch to per-form or
   single-use tokens; see the class docblock. SameSite is only the backstop:
   badmin and quick share robnugen.com, so the browser counts them as one site.
