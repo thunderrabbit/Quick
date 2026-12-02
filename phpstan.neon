@@ -2,7 +2,7 @@
 parameters:
     # No baseline. Reached 3 so the no_dynamic_properties check can tell, then
     # climbs a level at a time on the PHPStan track of mg's standards page.
-    level: 7
+    level: 8
     paths:
         - classes
         - public

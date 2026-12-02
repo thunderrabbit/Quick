@@ -112,7 +112,8 @@ class JournalEntryPoster
     {
         $dayOnly = preg_replace(pattern: '/\s+(?:[A-Za-z]{2,5}|(?:GMT|UTC)[+-][\d:]+)$/', replacement: '', subject: $date);
 
-        return new DateTime(datetime: $dayOnly);
+        // preg_replace() gives null when it fails; DateTime gets the date as typed then.
+        return new DateTime(datetime: $dayOnly ?? $date);
     }
 
     private function createFilePath(string $title, string $date, \Config $config): string
@@ -132,14 +133,20 @@ class JournalEntryPoster
 
     private function createUrlTitle(string $title): string
     {
-        // remove single quotes so I'm and It's don't become I-m and It-s
-        $url_title = preg_replace(pattern: "/'/", replacement: "", subject: $title);
-
-        // replace "?' " with "-"
-        $url_title = preg_replace(pattern: "/[^a-zA-Z0-9\w]/", replacement: "-", subject: $url_title);
-
-        // replace multiple hyphens with a single hyphen
-        $url_title = preg_replace(pattern: "/-+/", replacement: "-", subject: $url_title);
+        // The patterns run in this order, each on what the one before left.
+        $url_title = preg_replace(
+            pattern: [
+                "/'/",                  // remove single quotes so I'm and It's don't become I-m and It-s
+                "/[^a-zA-Z0-9\w]/",     // replace "?' " with "-"
+                "/-+/",                 // replace multiple hyphens with a single hyphen
+            ],
+            replacement: ["", "-", "-"],
+            subject: $title,
+        );
+        if ($url_title === null) {
+            // The raw title could hold a slash; never let it into a path.
+            throw new RuntimeException("Unable to make a file name from the title");
+        }
 
         // remove leading and trailing hyphens
         $url_title = trim(string: $url_title, characters: "-");

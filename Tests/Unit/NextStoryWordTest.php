@@ -39,6 +39,15 @@ class NextStoryWordTest extends Unit
         $this->repo?->remove();
     }
 
+    /** The temp repo _before() made. */
+    private function repo(): TempGitRepo
+    {
+        if ($this->repo === null) {
+            $this->fail('_before() made no temp repo');
+        }
+        return $this->repo;
+    }
+
     /**
      * Build NextStoryWord against the temp repo; returns [word, echoed output].
      *
@@ -57,9 +66,9 @@ class NextStoryWordTest extends Unit
 
     public function testReturnsTheWordBeforeTheRecentCommitSequence(): void
     {
-        $story = $this->repo->writeStory("alpha beta gamma\ndelta epsilon\n");
+        $story = $this->repo()->writeStory("alpha beta gamma\ndelta epsilon\n");
         foreach (['epsilon', 'delta', 'gamma'] as $word) {
-            $this->repo->commitWord($word);
+            $this->repo()->commitWord($word);
         }
 
         [$word] = $this->nextWord($story, 3);
@@ -69,9 +78,9 @@ class NextStoryWordTest extends Unit
 
     public function testEmptyLineBecomesFullWidthSpace(): void
     {
-        $story = $this->repo->writeStory("one\n\nthree four\n");
-        $this->repo->commitWord('four');
-        $this->repo->commitWord('three');
+        $story = $this->repo()->writeStory("one\n\nthree four\n");
+        $this->repo()->commitWord('four');
+        $this->repo()->commitWord('three');
 
         [$word] = $this->nextWord($story, 2);
 
@@ -80,9 +89,9 @@ class NextStoryWordTest extends Unit
 
     public function testFullWidthSpaceCommitMatchesTheEmptyLine(): void
     {
-        $story = $this->repo->writeStory("one\n\nthree four\n");
+        $story = $this->repo()->writeStory("one\n\nthree four\n");
         foreach (['four', 'three', "\u{3000}"] as $word) {
-            $this->repo->commitWord($word);
+            $this->repo()->commitWord($word);
         }
 
         [$word] = $this->nextWord($story, 3);
@@ -92,8 +101,8 @@ class NextStoryWordTest extends Unit
 
     public function testWarnsWhenFewerThan500WordsRemain(): void
     {
-        $story = $this->repo->writeStory("alpha beta gamma\n");
-        $this->repo->commitWord('gamma');
+        $story = $this->repo()->writeStory("alpha beta gamma\n");
+        $this->repo()->commitWord('gamma');
 
         [, $output] = $this->nextWord($story, 1);
 
@@ -102,8 +111,8 @@ class NextStoryWordTest extends Unit
 
     public function testSequenceMissingFromStoryReturnsWordNotFound(): void
     {
-        $story = $this->repo->writeStory("alpha beta gamma\n");
-        $this->repo->commitWord('zeta');
+        $story = $this->repo()->writeStory("alpha beta gamma\n");
+        $this->repo()->commitWord('zeta');
 
         [$word, $output] = $this->nextWord($story, 1);
 
@@ -114,10 +123,10 @@ class NextStoryWordTest extends Unit
     /** Current behavior: reaching the first story word looks like a failure. */
     public function testSequenceAtStartOfStoryReturnsWordNotFound(): void
     {
-        $story = $this->repo->writeStory("alpha beta gamma\n");
-        $this->repo->commitWord('gamma');
-        $this->repo->commitWord('beta');
-        $this->repo->commitWord('alpha');
+        $story = $this->repo()->writeStory("alpha beta gamma\n");
+        $this->repo()->commitWord('gamma');
+        $this->repo()->commitWord('beta');
+        $this->repo()->commitWord('alpha');
 
         [$word] = $this->nextWord($story, 3);
 
