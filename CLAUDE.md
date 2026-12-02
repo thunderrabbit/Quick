@@ -112,7 +112,7 @@ This creates a unique intersection of software development and narrative art whe
 - `TempOSpooner` - Git operations wrapper (add, commit, push)
 - `NextStoryWord` - **CRITICAL**: Implements the reverse storytelling art project by generating sequential story words as commit messages
 - `Auth\IsLoggedIn` - Authentication system
-- `Database\Database` - Database abstraction layer
+- `Database\PasswordRepository`, `Database\CookieRepository` - the SQL, on PDO
 
 ### Application Flow
 1. All requests go through `prepend.php` for initialization
@@ -183,8 +183,10 @@ which defines `LOGIN_PAGE` before including it.
   badmin and quick share robnugen.com, so the browser counts them as one site.
 - **Throttle.** `Auth\LoginThrottle`: 5 failures per login or 20 per IP in
   15 minutes. A missing `login_attempts` table means no throttle, not an error.
-- **DB access.** The auth classes use PDO (`Base::getPDO()`) so their tests
-  run on in-memory SQLite; the rest of Quick uses mysqli (`Base::getDB()`).
+- **DB access.** All of Quick's SQL goes through PDO (`Base::getPDO()`), in
+  `Auth\LoginThrottle`, `Database\CookieRepository` and
+  `Database\PasswordRepository`, so their tests run on in-memory SQLite.
+  There is no mysqli layer any more.
 - **Schema** is applied by hand on DreamHost (no migration runner):
   `db_schemas/705_auth_hardening/`. `recreate_cookies.sql` must go
   live together with the code that writes `expires_at`; either one alone
