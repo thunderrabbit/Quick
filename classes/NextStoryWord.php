@@ -2,10 +2,14 @@
 
 class NextStoryWord
 {
-    private $gitLogEntries;
-    private $storyWords;
+    /** @var list<string> recent commit subjects, newest first */
+    private array $gitLogEntries;
+    /** @var list<string> */
+    private array $storyWords;
     private string $wordBeforeSubset;
+    /** @var list<string> */
     private array $correctlyMatchedWords = [];
+    /** @var list<string> */
     private array $longestPartialMatch = [];
     private int $longestMatchIndex = -1;
     private int $longestMatchLength = 0;
@@ -36,7 +40,7 @@ class NextStoryWord
 
     /**
      * Just helps print what words did NOT match the story
-     * @param array $array unless this exists,
+     * @param list<string> $array unless this exists,
      * @param string $word print this
      * @return string
      */
@@ -193,6 +197,9 @@ HTML;
         }
     }
 
+    /**
+     * @return list<string>
+     */
     public function getCorrectlyMatchedWords(): array
     {
         return $this->correctlyMatchedWords;
@@ -204,7 +211,7 @@ HTML;
      * caller can hand a shell string to exec().
      *
      * @param int $count how many recent commit subjects to read
-     * @return array of single word commit messages
+     * @return list<string> of single word commit messages
      */
     private function readGitLog(int $count): array
     {
@@ -216,6 +223,9 @@ HTML;
         return $output;
     }
 
+    /**
+     * @return list<string> the story, one word per element
+     */
     private function readStory(string $storyFile): array
     {
         if (!file_exists(filename: $storyFile)) {

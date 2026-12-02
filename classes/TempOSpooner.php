@@ -2,8 +2,8 @@
 
 class TempOSpooner
 {
-    private static $gitStatusCache = null;
-    private static $gitStatusCacheTime = 0;
+    private static ?string $gitStatusCache = null;
+    private static int $gitStatusCacheTime = 0;
 
     /**
      * @param int $debugLevel
@@ -13,7 +13,7 @@ class TempOSpooner
     ) {
     }
 
-    public function addFileToGit($filePath): bool
+    public function addFileToGit(string $filePath): bool
     {
         $maxRetries = 10; // 回
         $retryDelay = 1;  // 秒
@@ -234,6 +234,9 @@ class TempOSpooner
         }
     }
 
+    /**
+     * @return array{success:bool, message:string, output:string}
+     */
     public function pullLatestChanges(): array
     {
         $maxRetries = 3;

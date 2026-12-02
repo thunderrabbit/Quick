@@ -5,7 +5,7 @@ use Pagination\PaginationDates;
 
 class Utilities
 {
-    public static function randomString(int $length, $possible = null): string
+    public static function randomString(int $length, ?string $possible = null): string
     {
         $randString = "";
         // define possible characters

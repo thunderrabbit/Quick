@@ -26,6 +26,9 @@ class X0x0x0StoryStepper
     ) {
     }
 
+    /**
+     * @return array{done:bool, action?:string, word?:string, child?:string, parent?:string} one of the shapes listed above the class
+     */
     public function nextStep(): array
     {
         $log = $this->gitLogSubjects();
@@ -46,6 +49,9 @@ class X0x0x0StoryStepper
         return $this->stepForNext($i - 1, $i);
     }
 
+    /**
+     * @return array{done:bool, action?:string, word?:string, child?:string, parent?:string}
+     */
     private function stepForNext(int $nextIndex, ?int $matchIndex): array
     {
         if ($nextIndex < 0) {
@@ -71,6 +77,9 @@ class X0x0x0StoryStepper
 
     // First occurrence of the recent-commit run within the story tokens.
     // (Same collision caveat as NextStoryWord; the long window makes it safe.)
+    /**
+     * @param list<string> $log recent commit subjects, newest first
+     */
     private function findMatchIndex(array $log): ?int
     {
         $tokens = $this->story->tokens;
@@ -94,6 +103,9 @@ class X0x0x0StoryStepper
         return null;
     }
 
+    /**
+     * @return list<string> recent commit subjects, newest first
+     */
     private function gitLogSubjects(): array
     {
         $out = [];

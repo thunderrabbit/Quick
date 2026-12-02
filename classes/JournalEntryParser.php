@@ -11,6 +11,9 @@ class JournalEntryParser
         $this->filePath = $filePath;
     }
 
+    /**
+     * @return array{title:string, tags:string, date:string, time:string, post_content:string} what the poster form takes
+     */
     public function parse(): array
     {
         $content = file_get_contents($this->filePath);
@@ -44,6 +47,9 @@ class JournalEntryParser
         ];
     }
 
+    /**
+     * @return array<string, string|list<string>> a frontmatter key to its value, or to its list for tags
+     */
     private function parseFrontmatter(string $text): array
     {
         $lines = explode("\n", $text);

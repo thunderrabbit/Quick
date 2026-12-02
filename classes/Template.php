@@ -2,12 +2,13 @@
 
 class Template
 {
-    protected $template_location;
+    protected string $template_location;
 
-    protected $vars;
+    /** @var array<string, mixed> what the template sees as local variables */
+    protected array $vars;
 
-    protected $mla_request;      // Encapsulates superglobals e.g. $SESSION, $REQUEST, etc (misspelled in this comment to keep searches clean)
-    protected $di_dbase;
+    // Encapsulates superglobals e.g. $SESSION, $REQUEST, etc (misspelled in this comment to keep searches clean)
+    protected ?\Mlaphp\Request $mla_request = null;
 
     public function __construct(\Config $config)
     {
@@ -16,7 +17,7 @@ class Template
         $this->vars = [];
     }
 
-    public function setTemplate($template_file)
+    public function setTemplate(string $template_file): void
     {
         $this->template_location = $this->template_location . "/" . $template_file;
     }
@@ -27,26 +28,22 @@ class Template
      * @param mixed $value mixed so array of file names can be passed in /list/index.php
      * @return void
      */
-    public function set(string $name, mixed $value)
+    public function set(string $name, mixed $value): void
     {
         $this->vars[$name] = $value;
     }
 
-    public function echoToScreen()
+    public function echoToScreen(): void
     {
         echo $this->loadTemplate();// Return the contents
     }
 
-    protected function loadTemplate()
+    protected function loadTemplate(): string|false
     {
         $charEncode = "UTF-8";
         extract($this->vars);           // Extract the vars to local namespace
 
         ob_start();                     // Start output buffering
-
-        if (!isset($this->template_location)) {
-            echo "No template file provided";
-        }
 
         include($this->template_location);  // Include the file
 

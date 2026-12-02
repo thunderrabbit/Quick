@@ -18,14 +18,12 @@ class IsLoggedIn
     private int $who_is_logged_in = 0;
 
     private string $cookie_name = 'quill';
-    private \Database\Database $di_dbase;
 
     public function __construct(
-        \Database\Database $dbase,
+        private \Database\PasswordRepository $di_passwords,
         private LoginThrottle $di_throttle,
         private \Database\CookieRepository $di_cookies,
     ) {
-        $this->di_dbase = $dbase;
     }
 
     /**
@@ -67,7 +65,7 @@ class IsLoggedIn
             return LoginResult::Throttled;
         }
 
-        $user_id = $this->checkPHPHashedPassword($email, $password);
+        $user_id = $this->di_passwords->verifyLogin($email, $password);
         if ($user_id <= 0) {
             $this->di_throttle->recordFailure($email, $ip_address);
             return LoginResult::BadCredentials;
@@ -108,45 +106,6 @@ class IsLoggedIn
 
         $cookie_options = CookieOptions::build(self::COOKIE_DOMAIN, time() + self::COOKIE_LIFETIME);
         setcookie($this->cookie_name, $cookie, $cookie_options);
-    }
-
-
-
-    private function getIDandPHPHashedPasswordForEmail($email)
-    {
-        // get password hash
-        $user_id_and_hash_result = $this->di_dbase->fetchResults("SELECT `user_id`, `php_pw_hash` FROM `users`
-            WHERE LOWER(`email`) = LOWER(?) LIMIT 1", "s", $email);
-        if ($user_id_and_hash_result->numRows() > 0) {
-            return $user_id_and_hash_result->toArray()[0];
-        } else {
-            return array();
-        }
-    }
-    /**
-     * Looks up hashed password for email, and checks it against the password provided
-     * @param $email
-     * @param $password
-     * @return int
-     */
-    private function checkPHPHashedPassword($email, $password): int
-    {
-        // get password hash
-        $user_id_and_hash_array = $this->getIDandPHPHashedPasswordForEmail($email);
-        if (!empty($user_id_and_hash_array)) {
-            $hashed_password = $user_id_and_hash_array['php_pw_hash'];
-            // check it
-            if (password_verify($password, $hashed_password)) {
-                // password is correct, so this user_id has logged in properly
-                $user_id = $user_id_and_hash_array['user_id'];
-                // return user_id
-                return $user_id;
-            }
-        } else {
-            return 0;
-        }
-
-        return 0;
     }
 
 
