@@ -23,7 +23,7 @@ class JournalEntryParser
 
         // Split frontmatter and body
         $parts = preg_split('/^-{3,}\R/m', $content, 3);
-        if (count($parts) < 3) {
+        if ($parts === false || count($parts) < 3) {
             throw new RuntimeException("Invalid frontmatter format.");
         }
 
