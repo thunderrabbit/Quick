@@ -20,9 +20,9 @@
 class X0x0x0StoryStepper
 {
     public function __construct(
-        private string $repoPath,
-        private X0x0x0StoryParser $story,
-        private int $logCount = 15,
+        private readonly string $repoPath,
+        private readonly X0x0x0StoryParser $story,
+        private readonly int $logCount = 15,
     ) {
     }
 

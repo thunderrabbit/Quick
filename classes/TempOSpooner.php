@@ -9,7 +9,7 @@ class TempOSpooner
      * @param int $debugLevel
      */
     public function __construct(
-        private int $debugLevel = 0,
+        private readonly int $debugLevel = 0,
     ) {
     }
 
@@ -35,7 +35,7 @@ class TempOSpooner
                     }
                     return true;
                 }
-            } catch (Exception $e) {
+            } catch (Exception) {
                 echo "<p>Attempt $attempt failed. Retrying in $retryDelay seconds...</p>";
                 if ($attempt == $maxRetries) {
                     return false;
@@ -77,7 +77,7 @@ class TempOSpooner
                     echo "<p>Committed with commit message $commitMessage\n</p>";
                 }
                 return true;
-            } catch (Exception $e) {
+            } catch (Exception) {
                 if ($this->debugLevel > 0) {
                     echo "<p>Attempt $attempt failed to commit file. Retrying in $retryDelay seconds...</p>";
                 }
@@ -115,7 +115,7 @@ class TempOSpooner
                     echo "<p>Pushed changes\n</p>";
                 }
                 return true;
-            } catch (Exception $e) {
+            } catch (Exception) {
                 echo "<p>Attempt $attempt failed. Retrying in $retryDelay seconds...</p>";
                 if ($attempt == $maxRetries) {
                     return false;

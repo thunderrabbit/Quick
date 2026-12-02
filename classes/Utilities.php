@@ -9,9 +9,7 @@ class Utilities
     {
         $randString = "";
         // define possible characters
-        if (!isset($possible)) {
-            $possible = "0123456789abcdfghjkmnopqrstuvwxyzABCDEFGHJKLMNOPQRSTUVWXYZ";
-        }
+        $possible ??= "0123456789abcdfghjkmnopqrstuvwxyzABCDEFGHJKLMNOPQRSTUVWXYZ";
         // add random characters
         for ($i = 0; $i < $length; $i++) {
             // pick a random character from the possible ones

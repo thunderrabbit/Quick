@@ -13,7 +13,7 @@ use Codeception\Test\Unit;
  */
 class CookieRepositoryTest extends Unit
 {
-    private const DAY = 86400;
+    private const int DAY = 86400;
 
     private \PDO $pdo;
     private \DateTimeImmutable $t0;

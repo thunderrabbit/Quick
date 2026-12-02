@@ -12,7 +12,7 @@ namespace Auth;
 
 class IsLoggedIn
 {
-    private const COOKIE_DOMAIN = 'quick.robnugen.com';
+    private const string COOKIE_DOMAIN = 'quick.robnugen.com';
     private const COOKIE_LIFETIME = 30 * 24 * 60 * 60;
 
     private int $who_is_logged_in = 0;
@@ -20,9 +20,9 @@ class IsLoggedIn
     private string $cookie_name = 'quill';
 
     public function __construct(
-        private \Database\PasswordRepository $di_passwords,
-        private LoginThrottle $di_throttle,
-        private \Database\CookieRepository $di_cookies,
+        private readonly \Database\PasswordRepository $di_passwords,
+        private readonly LoginThrottle $di_throttle,
+        private readonly \Database\CookieRepository $di_cookies,
     ) {
     }
 

@@ -1,12 +1,12 @@
 <?php
 
-class NextStoryWord
+class NextStoryWord implements \Stringable
 {
     /** @var list<string> recent commit subjects, newest first */
     private array $gitLogEntries;
     /** @var list<string> */
     private array $storyWords;
-    private string $wordBeforeSubset;
+    private readonly string $wordBeforeSubset;
     /** @var list<string> */
     private array $correctlyMatchedWords = [];
     /** @var list<string> */
@@ -15,9 +15,9 @@ class NextStoryWord
     private int $longestMatchLength = 0;
 
     public function __construct(
-        private int $gitLogCount,
-        private string $storyFile,
-        private int $debugLevel,
+        private readonly int $gitLogCount,
+        private readonly string $storyFile,
+        private readonly int $debugLevel,
     ) {
         $this->gitLogEntries = $this->readGitLog(count: $this->gitLogCount);
         if ($this->debugLevel > 3) {
@@ -246,7 +246,7 @@ HTML;
             if (empty($trimmedLine)) {
                 // Handle empty lines
                 $words[] = "　";    // will be used as commit message as git allows full-width space character, but not ascii space
-            } elseif (strpos(haystack: $trimmedLine, needle: ' ') !== false) {
+            } elseif (str_contains(haystack: $trimmedLine, needle: ' ')) {
                 // Split the line into words
                 $wordArray = explode(
                     separator: ' ',

@@ -14,7 +14,7 @@ namespace Tests\Support;
  */
 class TempGitRepo
 {
-    private string $root;
+    private readonly string $root;
 
     private function __construct()
     {
