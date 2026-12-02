@@ -6,7 +6,7 @@ class NextStoryWord implements \Stringable
     private array $gitLogEntries;
     /** @var list<string> */
     private array $storyWords;
-    private string $wordBeforeSubset;
+    private readonly string $wordBeforeSubset;
     /** @var list<string> */
     private array $correctlyMatchedWords = [];
     /** @var list<string> */
@@ -15,9 +15,9 @@ class NextStoryWord implements \Stringable
     private int $longestMatchLength = 0;
 
     public function __construct(
-        private int $gitLogCount,
-        private string $storyFile,
-        private int $debugLevel,
+        private readonly int $gitLogCount,
+        private readonly string $storyFile,
+        private readonly int $debugLevel,
     ) {
         $this->gitLogEntries = $this->readGitLog(count: $this->gitLogCount);
         if ($this->debugLevel > 3) {

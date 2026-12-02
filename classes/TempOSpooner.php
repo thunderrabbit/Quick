@@ -9,7 +9,7 @@ class TempOSpooner
      * @param int $debugLevel
      */
     public function __construct(
-        private int $debugLevel = 0,
+        private readonly int $debugLevel = 0,
     ) {
     }
 

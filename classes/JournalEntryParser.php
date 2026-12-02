@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 class JournalEntryParser
 {
-    public function __construct(private string $filePath)
+    public function __construct(private readonly string $filePath)
     {
     }
 

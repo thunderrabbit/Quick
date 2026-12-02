@@ -21,10 +21,10 @@ namespace Database;
  */
 class CookieRepository
 {
-    private \DateTimeImmutable $now;
+    private readonly \DateTimeImmutable $now;
 
     public function __construct(
-        private \PDO $di_pdo,
+        private readonly \PDO $di_pdo,
         ?\DateTimeImmutable $now = null,
     ) {
         $this->now = $now ?? new \DateTimeImmutable();

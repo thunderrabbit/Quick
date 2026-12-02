@@ -20,9 +20,9 @@ class IsLoggedIn
     private string $cookie_name = 'quill';
 
     public function __construct(
-        private \Database\PasswordRepository $di_passwords,
-        private LoginThrottle $di_throttle,
-        private \Database\CookieRepository $di_cookies,
+        private readonly \Database\PasswordRepository $di_passwords,
+        private readonly LoginThrottle $di_throttle,
+        private readonly \Database\CookieRepository $di_cookies,
     ) {
     }
 
