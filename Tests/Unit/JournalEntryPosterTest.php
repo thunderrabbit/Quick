@@ -38,6 +38,16 @@ class JournalEntryPosterTest extends Unit
         return $poster;
     }
 
+    /** The text of the file the poster wrote. */
+    private function savedText(\JournalEntryPoster $poster): string
+    {
+        $text = file_get_contents($this->journal . $poster->post_path);
+        if ($text === false) {
+            $this->fail('Could not read ' . $this->journal . $poster->post_path);
+        }
+        return $text;
+    }
+
     public function testFilePathIsYearMonthThenDayGluedToUrlTitle(): void
     {
         $poster = $this->post('Creating posts with Quick');
@@ -75,7 +85,7 @@ class JournalEntryPosterTest extends Unit
             . "---\n"
             . "\n"
             . "line one\nline two",
-            file_get_contents($this->journal . $poster->post_path)
+            $this->savedText($poster)
         );
     }
 
@@ -85,7 +95,7 @@ class JournalEntryPosterTest extends Unit
 
         $this->assertStringContainsString(
             "title: \"Say \\\"hi\\\"\"\n",
-            file_get_contents($this->journal . $poster->post_path)
+            $this->savedText($poster)
         );
     }
 
@@ -95,7 +105,7 @@ class JournalEntryPosterTest extends Unit
 
         $this->assertStringContainsString(
             "tags: [ \"2024\", \"life\", \"\\\"quoted\\\"\" ]\n",
-            file_get_contents($this->journal . $poster->post_path)
+            $this->savedText($poster)
         );
     }
 
@@ -113,7 +123,7 @@ class JournalEntryPosterTest extends Unit
 
         $this->assertStringContainsString(
             "date: 2026-10-28T10:38:00+11:00\n",
-            file_get_contents($this->journal . $poster->post_path)
+            $this->savedText($poster)
         );
     }
 
@@ -154,7 +164,7 @@ class JournalEntryPosterTest extends Unit
 
         $this->assertStringContainsString(
             "date: 2024-02-03T20:00:00+09:00\n",
-            file_get_contents($this->journal . $poster->post_path)
+            $this->savedText($poster)
         );
     }
 

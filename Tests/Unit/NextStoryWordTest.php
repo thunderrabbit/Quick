@@ -22,7 +22,11 @@ class NextStoryWordTest extends Unit
         if (!TempGitRepo::gitAvailable()) {
             $this->markTestSkipped('git is not installed');
         }
-        $this->startDir = getcwd();
+        $startDir = getcwd();
+        if ($startDir === false) {
+            $this->fail('No current directory to come back to');
+        }
+        $this->startDir = $startDir;
         $this->repo = TempGitRepo::create();
         chdir($this->repo->path());
     }
@@ -38,7 +42,7 @@ class NextStoryWordTest extends Unit
     /**
      * Build NextStoryWord against the temp repo; returns [word, echoed output].
      *
-     * @return array{string, string|false}
+     * @return array{string, string}
      */
     private function nextWord(string $storyFile, int $logCount): array
     {
@@ -48,7 +52,7 @@ class NextStoryWordTest extends Unit
             storyFile: $storyFile,
             debugLevel: 0,
         );
-        return [$word, ob_get_clean()];
+        return [$word, (string) ob_get_clean()];
     }
 
     public function testReturnsTheWordBeforeTheRecentCommitSequence(): void
