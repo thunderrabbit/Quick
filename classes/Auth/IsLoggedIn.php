@@ -12,7 +12,7 @@ namespace Auth;
 
 class IsLoggedIn
 {
-    private const COOKIE_DOMAIN = 'quick.robnugen.com';
+    private const string COOKIE_DOMAIN = 'quick.robnugen.com';
     private const COOKIE_LIFETIME = 30 * 24 * 60 * 60;
 
     private int $who_is_logged_in = 0;
