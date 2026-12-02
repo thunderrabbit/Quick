@@ -112,7 +112,10 @@ class IsLoggedIn
 
 
 
-    private function getIDandPHPHashedPasswordForEmail($email)
+    /**
+     * @return array<string, mixed> the user's row (user_id, php_pw_hash), or an empty array
+     */
+    private function getIDandPHPHashedPasswordForEmail(string $email): array
     {
         // get password hash
         $user_id_and_hash_result = $this->di_dbase->fetchResults("SELECT `user_id`, `php_pw_hash` FROM `users`
@@ -125,11 +128,9 @@ class IsLoggedIn
     }
     /**
      * Looks up hashed password for email, and checks it against the password provided
-     * @param $email
-     * @param $password
      * @return int
      */
-    private function checkPHPHashedPassword($email, $password): int
+    private function checkPHPHashedPassword(string $email, string $password): int
     {
         // get password hash
         $user_id_and_hash_array = $this->getIDandPHPHashedPasswordForEmail($email);
