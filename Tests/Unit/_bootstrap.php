@@ -10,7 +10,7 @@ $projectRoot = dirname(__DIR__, 2);
 
 // Same lookup as Mlaphp\Autoloader, but silent on a miss: Mlaphp's throws,
 // which would break class_exists() probes below.
-spl_autoload_register(function ($class) use ($projectRoot) {
+spl_autoload_register(function ($class) use ($projectRoot): void {
     $class = ltrim($class, '\\');
     $path = str_replace(['\\', '_'], DIRECTORY_SEPARATOR, $class);
     $file = $projectRoot . '/classes/' . $path . '.php';
