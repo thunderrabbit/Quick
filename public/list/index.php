@@ -41,7 +41,7 @@ $lister = new \JournalEntryLister(
 );
 
 if ($debug >= 5) {
-    print_rob($lister, false);
+    \PrintRob\Debug::printRob($lister, false);
 }
 
 $entries = $lister->listEntries(year: $year, month: $month);
@@ -49,7 +49,7 @@ $entries = $lister->listEntries(year: $year, month: $month);
 if ($debug >= 1) {
     echo "Found " . count($entries) . " entries.<br>";
     if ($debug >= 3) {
-        print_rob($entries, false);
+        \PrintRob\Debug::printRob($entries, false);
     }
     echo "</div>";
 }

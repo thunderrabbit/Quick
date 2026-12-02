@@ -70,20 +70,6 @@ if (!$csrfProtect->validateRequest()) {
     exit;
 }
 
-function print_rob(mixed $object, bool $exit = true): void
-{
-    echo ("<pre>");
-    if (is_object($object) && method_exists($object, "toArray")) {
-        echo "ResultSet => " . print_r($object->toArray(), true);
-    } else {
-        print_r($object);
-    }
-    echo ("</pre>");
-    if ($exit) {
-        exit;
-    }
-}
-
 // classes/Config.php is not in the repo. When it is missing the autoloader
 // throws \Exception; that is left uncaught on purpose, so a visitor gets a
 // 500 and the missing path goes to the error log, not to the page.

@@ -62,7 +62,7 @@ class TempOSpooner
                 // an apostrophe, which used to end the quoted string early.
                 $returnVar = exec("git commit -m " . escapeshellarg(arg: $commitMessage), $output);
                 if ($this->debugLevel > 4) {
-                    print_rob(object: $returnVar, exit: false);
+                    \PrintRob\Debug::printRob(object: $returnVar, exit: false);
                 }
                 if (
                     $returnVar === false /* git did not run */ || (

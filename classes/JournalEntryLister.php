@@ -48,8 +48,8 @@ class JournalEntryLister
             }
             if (!$fileInfo->isFile()) {
                 if ($this->debugLevel >= 5) {
-                    print_rob("Skipping what is not a file", false);
-                    print_rob($fileInfo, false);
+                    \PrintRob\Debug::printRob("Skipping what is not a file", false);
+                    \PrintRob\Debug::printRob($fileInfo, false);
                 }
                 continue;
             }
@@ -58,8 +58,8 @@ class JournalEntryLister
 
             if (!in_array($extension, $this->allowedExtensions)) {
                 if ($this->debugLevel >= 5) {
-                    print_rob("Skipping invalid extension", false);
-                    print_rob($extension, false);
+                    \PrintRob\Debug::printRob("Skipping invalid extension", false);
+                    \PrintRob\Debug::printRob($extension, false);
                 }
                 continue;
             }
@@ -68,8 +68,8 @@ class JournalEntryLister
             $relativePath = str_replace($this->journalRoot . '/', '', $fullPath);
 
             if ($this->debugLevel >= 4) {
-                print_rob("Valid file found", false);
-                print_rob($fullPath, false);
+                \PrintRob\Debug::printRob("Valid file found", false);
+                \PrintRob\Debug::printRob($fullPath, false);
             }
 
             $day = substr(basename($fullPath), 0, 2);
