@@ -97,7 +97,7 @@ class JournalEntryLister
         }
 
         // Sort by filename descending (i.e., day and title)
-        usort($entries, fn($a, $b): int => strcmp($b['ymd'], $a['ymd']));
+        usort($entries, fn(array $a, array $b): int => strcmp($b['ymd'], $a['ymd']));
 
         return $entries;
     }
