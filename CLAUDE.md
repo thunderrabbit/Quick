@@ -42,7 +42,7 @@ ruleset is `phpcs.xml` — PSR-12 with a few sniffs excluded and documented
 
 ### PHPStan and the pre-commit hook
 
-`phpstan.neon` (level 5, no baseline) runs with `run-phpstan.sh`. The hook in
+`phpstan.neon` (level 6, no baseline) runs with `run-phpstan.sh`. The hook in
 `.githooks/pre-commit` runs phpcs and PHPStan on exactly what is staged, in the
 php8.3 runner image. Turn it on once per clone:
 
