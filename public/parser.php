@@ -7,6 +7,7 @@ if (!preg_match('#^(/home/[^/]+/[^/]+)#', __DIR__, $matches)) {
 include_once $matches[1] . '/prepend.php';
 // prepend.php creates these; PHPStan can't follow a computed include path.
 /** @var \Config $config */
+/** @var \Mlaphp\Request $mla_request */
 
 if (!isset($mla_request->get['file'])) {
     die("Missing file parameter.");

@@ -13,6 +13,7 @@ include_once $matches[1] . '/prepend.php';
 // prepend.php creates these; PHPStan can't follow a computed include path.
 /** @var \Config $config */
 /** @var \Auth\IsLoggedIn $is_logged_in */
+/** @var \Mlaphp\Request $mla_request */
 
 if ($is_logged_in->isLoggedIn()) {
     // Already in (remember-me cookie, or the POST below on a previous request).
