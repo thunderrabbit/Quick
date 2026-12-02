@@ -9,7 +9,6 @@ class Template
 
     // Encapsulates superglobals e.g. $SESSION, $REQUEST, etc (misspelled in this comment to keep searches clean)
     protected ?\Mlaphp\Request $mla_request = null;
-    protected ?\Database\Database $di_dbase = null;
 
     public function __construct(\Config $config)
     {
