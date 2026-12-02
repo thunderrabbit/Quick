@@ -10,8 +10,14 @@ class Template
     // Encapsulates superglobals e.g. $SESSION, $REQUEST, etc (misspelled in this comment to keep searches clean)
     protected ?\Mlaphp\Request $mla_request = null;
 
-    public function __construct(\Config $config)
-    {
+    /**
+     * @param \Security\CSRFProtectaroo|null $csrf Reaches the template as $csrf: a form
+     *        writes <?= $csrf->field() ?>, a fetch() caller json_encode($csrf->getToken()).
+     */
+    public function __construct(
+        \Config $config,
+        private readonly ?\Security\CSRFProtectaroo $csrf = null,
+    ) {
         $this->template_location = "{$config->app_path}/templates";
 
         $this->vars = [];
@@ -42,6 +48,7 @@ class Template
     {
         $charEncode = "UTF-8";
         extract($this->vars);           // Extract the vars to local namespace
+        $csrf = $this->csrf;            // After extract(), so a set('csrf') cannot replace it
 
         ob_start();                     // Start output buffering
 
