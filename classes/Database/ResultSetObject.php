@@ -2,20 +2,27 @@
 
 namespace Database;
 
+/**
+ * @implements \Iterator<int, array<string, mixed>|false|null>
+ */
 abstract class ResultSetObject implements \Iterator
 {
-    /* Number of rows */
+    /** @var int|null Number of rows */
     protected $numRows;
 
-    /* The current row */
+    /** @var array<string, mixed>|false|null The current row */
     protected $data;
 
-    /* Current row number */
+    /** @var int Current row number */
     protected $currentRowNum = -1;
 
+    /** @var list<array<string, mixed>>|null */
     protected $array_of_data;
 
-    public function __get($var)
+    /**
+     * @return array<string, mixed>|false|null
+     */
+    public function __get(string $var)
     {
         //variable $this->data is read only
         if ($var == "data") {
@@ -54,6 +61,9 @@ abstract class ResultSetObject implements \Iterator
         $this->setRow(0);
     }
 
+    /**
+     * @return list<array<string, mixed>>
+     */
     public function toArray()
     {
         if (!is_array($this->array_of_data)) {
@@ -67,16 +77,23 @@ abstract class ResultSetObject implements \Iterator
                     $this->next();
                 }
 
-                if ($tmpRowNum !== false) {
-                    $this->setRow($tmpRowNum);
-                }
+                $this->setRow($tmpRowNum);
             }
         }
         return $this->array_of_data;
     }
 
-    /* returns the number of rows in this ResultSet*/
+    /**
+     * returns the number of rows in this ResultSet
+     *
+     * @return int|string|null
+     */
     abstract public function numRows();
-    abstract public function setRow($rowNum);
-    abstract public function close();
+
+    /**
+     * @param int $rowNum
+     */
+    abstract public function setRow($rowNum): void;
+
+    abstract public function close(): void;
 }
