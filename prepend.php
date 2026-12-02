@@ -68,7 +68,7 @@ if (!$csrfProtect->validateRequest()) {
     exit;
 }
 
-function print_rob($object, $exit = true)
+function print_rob(mixed $object, bool $exit = true): void
 {
     echo ("<pre>");
     if (is_object($object) && method_exists($object, "toArray")) {
