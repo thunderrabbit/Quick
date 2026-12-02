@@ -90,6 +90,9 @@ class X0x0x0StoryParser
         }
     }
 
+    /**
+     * @param array{action:string,label:string,child:string,parent:string}|null $marker
+     */
     private function pushToken(string $tok, ?array $marker): void
     {
         $idx = count($this->tokens);
@@ -99,6 +102,9 @@ class X0x0x0StoryParser
         }
     }
 
+    /**
+     * @param array{action:string,label:string,child:string,parent:string}|null $pending
+     */
     private function guardPending(?array $pending): void
     {
         if ($pending !== null) {

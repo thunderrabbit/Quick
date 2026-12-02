@@ -35,49 +35,49 @@ class Request
     /**
      * A copy of $_COOKIE.
      *
-     * @var array
+     * @var array<string, mixed>
      */
     public $cookie = [];
 
     /**
      * A copy of $_ENV.
      *
-     * @var array
+     * @var array<string, mixed>
      */
     public $env = [];
 
     /**
      * A copy of $_FILES.
      *
-     * @var array
+     * @var array<string, mixed>
      */
     public $files = [];
 
     /**
      * A copy of $_GET.
      *
-     * @var array
+     * @var array<string, mixed>
      */
     public $get = [];
 
     /**
      * A copy of $_POST.
      *
-     * @var array
+     * @var array<string, mixed>
      */
     public $post = [];
 
     /**
      * A copy of $_REQUEST.
      *
-     * @var array
+     * @var array<string, mixed>
      */
     public $request = [];
 
     /**
      * A copy of $_SERVER.
      *
-     * @var array
+     * @var array<string, mixed>
      */
     public $server = [];
 
@@ -116,7 +116,7 @@ class Request
      * Provides a magic **reference** to $_SESSION.
      *
      * @param string $name The property name; must be 'session'.
-     * @return array A reference to $_SESSION.
+     * @return array<string, mixed> A reference to $_SESSION.
      * @throws InvalidArgumentException for any $name other than 'session'.
      * @throws DomainException when $_SESSION is not set.
      */

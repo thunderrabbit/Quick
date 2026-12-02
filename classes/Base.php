@@ -4,11 +4,11 @@ const CONFIG_DATABASE_OUTPUT_ENCODING = "UTF8";
 
 class Base
 {
-    private static $db;
+    private static ?\Database\Database $db = null;
 
     // One day \Base should be replaced with a dependency injection wrapper, but not today.
     // e.g. https://github.com/mlaphp/mlaphp/blob/master/src/Mlaphp/Di.php
-    private static function initDB(Config $config)
+    private static function initDB(Config $config): void
     {
         /** START - Database **/
         if (empty(self::$db)) {

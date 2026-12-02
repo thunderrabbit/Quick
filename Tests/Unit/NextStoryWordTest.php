@@ -35,7 +35,11 @@ class NextStoryWordTest extends Unit
         $this->repo?->remove();
     }
 
-    /** Build NextStoryWord against the temp repo; returns [word, echoed output]. */
+    /**
+     * Build NextStoryWord against the temp repo; returns [word, echoed output].
+     *
+     * @return array{string, string|false}
+     */
     private function nextWord(string $storyFile, int $logCount): array
     {
         ob_start();
