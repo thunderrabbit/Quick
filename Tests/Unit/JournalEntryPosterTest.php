@@ -132,6 +132,9 @@ class JournalEntryPosterTest extends Unit
         $this->assertSame('/2026/10/28zoned.md', $poster->post_path);
     }
 
+    /**
+     * @return list<array{string}>
+     */
     public static function zoneNames(): array
     {
         return [['AEDT'], ['JST'], ['NZDT'], ['GMT+5:30'], ['UTC-7'], ['ZZZZ']];
