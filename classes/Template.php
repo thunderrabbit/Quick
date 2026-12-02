@@ -11,12 +11,12 @@ class Template
     protected ?\Mlaphp\Request $mla_request = null;
 
     /**
-     * @param \Security\CSRFProtectaroo|null $csrf Reaches the template as $csrf: a form
+     * @param \Security\CSRFProtectaroo $csrf Reaches the template as $csrf: a form
      *        writes <?= $csrf->field() ?>, a fetch() caller json_encode($csrf->getToken()).
      */
     public function __construct(
         \Config $config,
-        private readonly ?\Security\CSRFProtectaroo $csrf = null,
+        private readonly \Security\CSRFProtectaroo $csrf,
     ) {
         $this->template_location = "{$config->app_path}/templates";
 

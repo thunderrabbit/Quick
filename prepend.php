@@ -34,18 +34,6 @@ spl_autoload_register(array($autoloader, 'load'));
 $mla_request = new \Mlaphp\Request();
 $csrfProtect = new \Security\CSRFProtectaroo($mla_request);
 
-/**
- * The bare token, for fetch() callers that send it as the X-CSRF-Token header
- * (see the pull button in templates/poster/index.tpl.php). Always
- * json_encode() it into JS.
- */
-function csrf_token(): string
-{
-    /** @var \Security\CSRFProtectaroo $csrfProtect */
-    global $csrfProtect;
-    return $csrfProtect->getToken();
-}
-
 // Every state-changing request must carry the session's token. Checked here,
 // before any page code or DB work, so a handler cannot forget it. A cross-site
 // POST fails because the attacking page cannot read our session's token.
