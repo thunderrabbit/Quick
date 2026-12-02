@@ -70,16 +70,15 @@ class JournalEntryLister
 
             $day = substr(basename($fullPath), 0, 2);
             $monthDigits = explode('/', $relativePath)[1];
-            $monthWord = date(
-                format: 'F',
-                timestamp: mktime(
-                    hour: 0,
-                    minute: 0,
-                    second: 0,
-                    month: intval(value: $monthDigits),
-                    day: 1
-                )
+            $monthStart = mktime(
+                hour: 0,
+                minute: 0,
+                second: 0,
+                month: intval(value: $monthDigits),
+                day: 1
             );
+            // mktime() gives false for a date it cannot make; show the digits then.
+            $monthWord = $monthStart === false ? $monthDigits : date(format: 'F', timestamp: $monthStart);
 
             $entries[] = [
                 'path' => $relativePath,
