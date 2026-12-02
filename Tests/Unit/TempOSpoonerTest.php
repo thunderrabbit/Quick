@@ -39,6 +39,15 @@ class TempOSpoonerTest extends Unit
         }
     }
 
+    /** The temp repo _before() made. */
+    private function repo(): TempGitRepo
+    {
+        if ($this->repo === null) {
+            $this->fail('_before() made no temp repo');
+        }
+        return $this->repo;
+    }
+
     public function testAddCommitPushNewFile(): void
     {
         mkdir('2026');
@@ -49,21 +58,21 @@ class TempOSpoonerTest extends Unit
         $this->assertTrue($spooner->commitChanges('word'));
         $this->assertTrue($spooner->pushChangesToCurrentBranch());
 
-        $this->assertSame(['word', 'start'], $this->repo->originSubjects());
+        $this->assertSame(['word', 'start'], $this->repo()->originSubjects());
     }
 
     public function testCommitOfAnEditedFile(): void
     {
         file_put_contents('entry.md', "first\n");
-        $this->repo->git(['add', 'entry.md']);
-        $this->repo->commitWord('first');
+        $this->repo()->git(['add', 'entry.md']);
+        $this->repo()->commitWord('first');
         file_put_contents('entry.md', "second\n");
         $spooner = new \TempOSpooner();
 
         $this->assertTrue($spooner->addFileToGit('entry.md'));
         $this->assertTrue($spooner->commitChanges('edited'));
 
-        $this->assertSame('edited', $this->repo->subjects()[0]);
+        $this->assertSame('edited', $this->repo()->subjects()[0]);
     }
 
     public function testCommitMessageWithAnApostrophe(): void
@@ -74,7 +83,7 @@ class TempOSpoonerTest extends Unit
 
         $this->assertTrue($spooner->commitChanges("it's"));
 
-        $this->assertSame("it's", $this->repo->subjects()[0]);
+        $this->assertSame("it's", $this->repo()->subjects()[0]);
     }
 
     public function testCommitMessageIsNotRunByTheShell(): void
@@ -85,7 +94,7 @@ class TempOSpoonerTest extends Unit
 
         $this->assertTrue($spooner->commitChanges('$(touch pwned)'));
 
-        $this->assertSame('$(touch pwned)', $this->repo->subjects()[0]);
+        $this->assertSame('$(touch pwned)', $this->repo()->subjects()[0]);
         $this->assertFileDoesNotExist('pwned');
     }
 
@@ -98,6 +107,6 @@ class TempOSpoonerTest extends Unit
         ob_end_clean();
 
         $this->assertTrue($pushed);
-        $this->assertSame(["\u{3000}", 'start'], $this->repo->originSubjects());
+        $this->assertSame(["\u{3000}", 'start'], $this->repo()->originSubjects());
     }
 }
