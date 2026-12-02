@@ -27,7 +27,7 @@ class X0x0x0StoryStepper
     }
 
     /**
-     * @return array{done:bool, action?:string, word?:string, child?:string, parent?:string} one of the shapes listed above the class
+     * @return array{done:true}|array{done:false, action:string, word:string, child?:string, parent?:string} one of the shapes listed above the class
      */
     public function nextStep(): array
     {
@@ -50,7 +50,7 @@ class X0x0x0StoryStepper
     }
 
     /**
-     * @return array{done:bool, action?:string, word?:string, child?:string, parent?:string}
+     * @return array{done:true}|array{done:false, action:string, word:string, child?:string, parent?:string}
      */
     private function stepForNext(int $nextIndex, ?int $matchIndex): array
     {

@@ -22,7 +22,11 @@ class TempOSpoonerTest extends Unit
         if (!TempGitRepo::gitAvailable()) {
             $this->markTestSkipped('git is not installed');
         }
-        $this->startDir = getcwd();
+        $startDir = getcwd();
+        if ($startDir === false) {
+            $this->fail('No current directory to come back to');
+        }
+        $this->startDir = $startDir;
         $this->repo = TempGitRepo::create();
         chdir($this->repo->path());
     }

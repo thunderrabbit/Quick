@@ -23,7 +23,7 @@ class JournalEntryParser
 
         // Split frontmatter and body
         $parts = preg_split('/^-{3,}\R/m', $content, 3);
-        if (count($parts) < 3) {
+        if ($parts === false || count($parts) < 3) {
             throw new RuntimeException("Invalid frontmatter format.");
         }
 
@@ -33,14 +33,23 @@ class JournalEntryParser
         // Parse frontmatter
         $fields = $this->parseFrontmatter($frontmatter);
 
+        // A hand-written entry can put a [list] or a bare word on any key,
+        // so say which of the two each value is before using it.
+        $date = $fields['date'] ?? 'now';
+        if (!is_string($date)) {
+            throw new RuntimeException("Invalid frontmatter: date is a list.");
+        }
+        $title = $fields['title'] ?? '';
+        $tags = $fields['tags'] ?? '';
+
         // Format date & time for the form
-        $dt = new DateTime($fields['date'] ?? 'now');
+        $dt = new DateTime($date);
         $formattedDate = $dt->format('l j F Y'); // e.g. Tuesday 11 February 2025
         $formattedTime = $dt->format('H:i');
 
         return [
-            'title' => $fields['title'] ?? '',
-            'tags' => isset($fields['tags']) ? implode(', ', $fields['tags']) : '',
+            'title' => is_array($title) ? implode(', ', $title) : $title,
+            'tags' => is_array($tags) ? implode(', ', $tags) : $tags,
             'date' => $formattedDate,
             'time' => $formattedTime,
             'post_content' => rtrim($body) . "\n",  // Ensure trailing newline

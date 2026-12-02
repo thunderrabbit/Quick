@@ -2,7 +2,9 @@
 
 # Must include here because DH runs FastCGI https://www.phind.com/search?cache=zfj8o8igbqvaj8cm91wp1b7k
 // Extract DreamHost project root: /home/username/domain.com
-preg_match('#^(/home/[^/]+/[^/]+)#', __DIR__, $matches);
+if (!preg_match('#^(/home/[^/]+/[^/]+)#', __DIR__, $matches)) {
+    throw new RuntimeException('Quick must be served from under /home/<user>/<domain>/');
+}
 include_once $matches[1] . '/prepend.php';
 // prepend.php creates these; PHPStan can't follow a computed include path.
 /** @var \Config $config */
