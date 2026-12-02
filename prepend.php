@@ -40,6 +40,7 @@ $csrfProtect = new \Security\CSRFProtectaroo($mla_request);
  */
 function csrf_field(): string
 {
+    /** @var \Security\CSRFProtectaroo $csrfProtect */
     global $csrfProtect;
     return $csrfProtect->field();
 }
@@ -51,6 +52,7 @@ function csrf_field(): string
  */
 function csrf_token(): string
 {
+    /** @var \Security\CSRFProtectaroo $csrfProtect */
     global $csrfProtect;
     return $csrfProtect->getToken();
 }

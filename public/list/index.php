@@ -7,15 +7,20 @@ if (!preg_match('#^(/home/[^/]+/[^/]+)#', __DIR__, $matches)) {
 include_once $matches[1] . '/prepend.php';
 // prepend.php creates these; PHPStan can't follow a computed include path.
 /** @var \Config $config */
+/** @var \Mlaphp\Request $mla_request */
 
 $page = new \Template(config: $config);
 
-$debug = isset($mla_request->get['debug']) ? (int) $mla_request->get['debug'] : 0;
-$year = $mla_request->get['year'] ?? date(format: 'Y');
-$month = ""; // Default to ""
-if (isset($mla_request->get['year'])) {
-    $month = $mla_request->get['month'] ?? ""; // Only use provided month if year is given
+$debugSent = $mla_request->get['debug'] ?? 0;
+$debug = is_numeric($debugSent) ? (int) $debugSent : 0;
+
+$yearSent = $mla_request->get['year'] ?? null;
+$monthSent = $mla_request->get['month'] ?? null;
+if (is_string($yearSent)) {
+    $year = $yearSent;
+    $month = is_string($monthSent) ? $monthSent : ""; // Only use provided month if year is given
 } else {
+    $year = date(format: 'Y');
     $month = date(format: 'm'); // Only use current month if no year given
 }
 
