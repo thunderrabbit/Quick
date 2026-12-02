@@ -246,7 +246,7 @@ HTML;
             if (empty($trimmedLine)) {
                 // Handle empty lines
                 $words[] = "　";    // will be used as commit message as git allows full-width space character, but not ascii space
-            } elseif (strpos(haystack: $trimmedLine, needle: ' ') !== false) {
+            } elseif (str_contains(haystack: $trimmedLine, needle: ' ')) {
                 // Split the line into words
                 $wordArray = explode(
                     separator: ' ',
