@@ -56,7 +56,7 @@
             method: 'POST',
             headers: {
                 'Content-Type': 'application/x-www-form-urlencoded',
-                'X-CSRF-Token': <?= json_encode(csrf_token()) ?>,
+                'X-CSRF-Token': <?= json_encode($csrf->getToken()) ?>,
             },
             body: 'action=pull'
         })
