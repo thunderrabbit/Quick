@@ -11,6 +11,9 @@ declare(strict_types=1);
 
 class JournalEntryLister
 {
+    /**
+     * @param list<string> $allowedExtensions
+     */
     public function __construct(
         private readonly string $journalRoot,
         private readonly int $debugLevel = 0,
@@ -23,7 +26,7 @@ class JournalEntryLister
      *
      * @param string $year
      * @param string $month
-     * @return array
+     * @return list<array{path:string, filename:string, year:string, month:string, day:string, monthWord:string, title:string, ymd:string}>
      */
     public function listEntries(string $year, string $month): array
     {

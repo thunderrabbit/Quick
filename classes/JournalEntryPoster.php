@@ -11,7 +11,7 @@ class JournalEntryPoster
 
     /**
      * Create a post
-     * @param array $post_array
+     * @param array<string, mixed> $post_array the posted form
      * @return bool true if post was created
      */
     public function createPost(\Config $config, array $post_array): bool
