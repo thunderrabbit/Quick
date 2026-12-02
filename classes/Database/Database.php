@@ -7,15 +7,28 @@ class Database implements DbInterface
     /** MySQL error number for a duplicate key (ER_DUP_ENTRY). */
     private const ERROR_DUPLICATE_KEY = 1062;
 
+    /** @var string */
     private $charEncoding = "UTF8";
+    /** @var \mysqli|null */
     private $dbObj;
+    /** @var string */
     private $host;
+    /** @var string */
     private $username;
+    /** @var string */
     private $passwd;
+    /** @var string */
     private $dbname;
+    /** @var string|false */
     private $tz_offset = false;
-    private $affected_rows;
 
+    /**
+     * @param string $host
+     * @param string $username
+     * @param string $passwd
+     * @param string $dbname
+     * @param string $charEncoding
+     */
     public function __construct($host, $username, $passwd, $dbname = '', $charEncoding = 'UTF8')
     {
         $this->host = $host;
@@ -27,7 +40,7 @@ class Database implements DbInterface
 
 // end __construct
 
-    public function connect()
+    public function connect(): bool
     {
 //If we're already connected return true;
         // mysqli::ping() is deprecated since PHP 8.4. Quick's requests are
@@ -51,7 +64,7 @@ class Database implements DbInterface
         return true;
     }
 
-    public function setTimezone()
+    public function setTimezone(): void
     {
         $now = new \DateTime();
         $mins = $now->getOffset() / 60;
@@ -68,13 +81,19 @@ class Database implements DbInterface
         }
     }
 
-    public function setEncoding($charEncoding)
+    /**
+     * @param string $charEncoding
+     */
+    public function setEncoding($charEncoding): void
     {
         $this->charEncoding = $charEncoding;
         $this->dbObj->set_charset($this->charEncoding);
     }
 
-    public function prepare($sql)
+    /**
+     * @param string $sql
+     */
+    public function prepare($sql): \mysqli_stmt
     {
         $this->connect(); //Connect if we aren't already
 
@@ -84,11 +103,13 @@ class Database implements DbInterface
         return $stmt;
     }
 
-    /*
+    /**
      * Executes an UPDATE, INSERT or DELETE statement on the database.
      * Returns the insert_id or affected_rows, where relevant, or null.
+     *
+     * @param string $sql
+     * @return int|string|null
      */
-
     private function executeSimpleSQL($sql)
     {
         $this->connect(); //Connect if we aren't already
@@ -96,16 +117,18 @@ class Database implements DbInterface
         $this->dbObj->query($sql);
 
         $result = ($this->dbObj->insert_id > 0) ? $this->dbObj->insert_id : null;
-        $this->affected_rows = $this->dbObj->affected_rows;
-
         return $result;
     }
 
-    /*
+    /**
      * Executes an UPDATE, INSERT or DELETE statement on the database.
      * Returns the insert_id or affected_rows, where relevant, or null.
+     *
+     * @param string $sql
+     * @param string $paramtypes
+     * @param array<int, mixed> $parameters
+     * @return int|string|null
      */
-
     private function executePreparedSQL($sql, $paramtypes, $parameters)
     {
         $bindParam = [];
@@ -130,17 +153,20 @@ class Database implements DbInterface
         $stmt->store_result();
 
         $result = ($stmt->insert_id > 0) ? $stmt->insert_id : null;
-        $this->affected_rows = $stmt->affected_rows;
-
         $stmt->free_result();
         $stmt->close();
         unset($stmt);
         return $result;
     }
 
+    /**
+     * @param string $sql
+     * @param string|null $paramtypes one letter per bound value, as mysqli_stmt::bind_param() takes
+     * @param mixed $var1 the first bound value, or an array of them; more may follow
+     * @return int|string|null
+     */
     public function executeSQL($sql, $paramtypes = null, $var1 = null)
     {
-        $this->affected_rows = null;
         if (isset($paramtypes)) {
             $parameters = array();
             $paramcount = func_num_args();
@@ -161,7 +187,10 @@ class Database implements DbInterface
         }
     }
 
-    private function fetchSimpleResults($sql)
+    /**
+     * @param string $sql
+     */
+    private function fetchSimpleResults($sql): ResultSetObjectResult
     {
         $this->connect(); //Connect if we aren't already
 
@@ -170,7 +199,12 @@ class Database implements DbInterface
         return new ResultSetObjectResult($result);
     }
 
-    private function fetchPreparedResults($sql, $paramtypes, $params)
+    /**
+     * @param string $sql
+     * @param string $paramtypes
+     * @param array<int, mixed> $params
+     */
+    private function fetchPreparedResults($sql, $paramtypes, $params): ResultSetObjectStmt
     {
         $bindParam = [];
         //Connect attempt is made in the prepare function.
@@ -193,6 +227,10 @@ class Database implements DbInterface
         return new ResultSetObjectStmt($stmt);
     }
 
+    /**
+     * @param array<int, mixed> $arr
+     * @return array<int, mixed>
+     */
     private function refValues($arr)
     {
         if (strnatcmp(phpversion(), '5.3') >= 0) { //Reference is required for PHP 5.3+
@@ -205,9 +243,13 @@ class Database implements DbInterface
         return $arr;
     }
 
-    public function fetchResults($sql, $paramtypes = null, $var1 = null)
+    /**
+     * @param string $sql
+     * @param string|null $paramtypes one letter per bound value, as mysqli_stmt::bind_param() takes
+     * @param mixed $var1 the first bound value, or an array of them; more may follow
+     */
+    public function fetchResults($sql, $paramtypes = null, $var1 = null): ResultSetObject
     {
-        $this->affected_rows = null; // Reset this here because we shouldn't have this set for a result.
         if (isset($paramtypes) && $paramtypes) {
             $params = array();
             $paramcount = func_num_args();
@@ -227,18 +269,31 @@ class Database implements DbInterface
         }
     }
 
+    /**
+     * @param string $tablename
+     * @param string $paramtypes
+     * @param array<string, mixed> $record column name => value
+     * @return int|string|null
+     */
     public function insertFromRecord($tablename, $paramtypes, $record)
     {
         return $this->insertRecord($tablename, false, $paramtypes, $record);
     }
 
+    /**
+     * @param string $tablename
+     * @param bool $ignore_duplicate_keys
+     * @param string $paramtypes
+     * @param array<string, mixed> $record column name => value
+     * @return int|string|null
+     */
     public function insertRecord($tablename, $ignore_duplicate_keys, $paramtypes, $record)
     {
         $vars = null;
         $values = null;
 
-        if (strlen($paramtypes) != (is_countable($record) ? count($record) : 0)) {
-            throw new \Database\EDatabaseException(__FUNCTION__ . ": Num elements in paramtype string != num of bind variables in record array. " . strlen($paramtypes) . " != " . (is_countable($record) ? count($record) : 0));
+        if (strlen($paramtypes) != count($record)) {
+            throw new \Database\EDatabaseException(__FUNCTION__ . ": Num elements in paramtype string != num of bind variables in record array. " . strlen($paramtypes) . " != " . count($record));
         }
 
         foreach ($record as $key => $val) {
