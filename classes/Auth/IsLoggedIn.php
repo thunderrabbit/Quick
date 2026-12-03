@@ -12,7 +12,6 @@ namespace Auth;
 
 class IsLoggedIn
 {
-    private const string COOKIE_DOMAIN = 'quick.robnugen.com';
     private const COOKIE_LIFETIME = 30 * 24 * 60 * 60;
 
     private int $who_is_logged_in = 0;
@@ -104,7 +103,7 @@ class IsLoggedIn
         // the browser.
         $this->di_cookies->issue($user_id, hash('sha256', $cookie), self::COOKIE_LIFETIME);
 
-        $cookie_options = CookieOptions::build(self::COOKIE_DOMAIN, time() + self::COOKIE_LIFETIME);
+        $cookie_options = CookieOptions::build(time() + self::COOKIE_LIFETIME);
         setcookie($this->cookie_name, $cookie, $cookie_options);
     }
 
@@ -141,7 +140,7 @@ class IsLoggedIn
 
     private function killCookie(): void
     {
-        $cookie_options = CookieOptions::build(self::COOKIE_DOMAIN, time() - 3600);
+        $cookie_options = CookieOptions::build(time() - 3600);
         setcookie($this->cookie_name, '', $cookie_options);
         $this->who_is_logged_in = 0;
     }
