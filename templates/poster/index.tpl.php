@@ -11,6 +11,7 @@
 
     <link rel="stylesheet" href="https://code.jquery.com/ui/1.14.2/themes/base/jquery-ui.css">
     <script src="https://code.jquery.com/jquery-4.1.0.js" integrity="sha384-87EpSvtwTvt6gxW4ZLGIu2r0pXtQ4L91wEPiPPbXhGghzuMFsvdRvFhOIx6Qt+CH" crossorigin="anonymous"></script>
+    <script src="https://code.jquery.com/jquery-migrate-4.0.2.js" integrity="sha384-ycK8o2HE5bXCpkKEz9YrXl9W6m04GKCXHuStRaAZBoy/Ld24e/a5gQ4gujZ7ifS8" crossorigin="anonymous"></script>
     <script src="https://code.jquery.com/ui/1.14.2/jquery-ui.js" integrity="sha384-sLsvouCXvbq3gcmJ2ByNHuPgQqCFvM1zxo0tilJPdEbKHcTG7M+F/9TU/VEEEIwf" crossorigin="anonymous"></script>
     <script>
         $(function () {
