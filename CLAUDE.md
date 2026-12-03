@@ -182,6 +182,13 @@ which defines `LOGIN_PAGE` before including it.
   A new POST form without it gets a 403. Do not switch to per-form or
   single-use tokens; see the class docblock. SameSite is only the backstop:
   badmin and quick share robnugen.com, so the browser counts them as one site.
+- **Session.** Start it with `\Auth\Session::start()`, never a bare
+  `session_start()`. The session holds the CSRF token, so whoever can choose
+  a visitor's session id knows it. The cookie is `__Host-session`: the prefix
+  makes browsers refuse it unless it is Secure, host-only and `Path=/`, so a
+  sibling subdomain cannot plant one. Two callers: `prepend.php` and
+  `IsLoggedIn::logout()`. Over plain HTTP there is no session, so no form
+  works; that is intended.
 - **Throttle.** `Auth\LoginThrottle`: 5 failures per login or 20 per IP in
   15 minutes. A missing `login_attempts` table means no throttle, not an error.
 - **DB access.** All of Quick's SQL goes through PDO (`Base::getPDO()`), in
