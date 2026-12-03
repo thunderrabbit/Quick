@@ -167,14 +167,17 @@ shows the login form to anyone not logged in and exits, except on `/login/`,
 which defines `LOGIN_PAGE` before including it.
 
 - **Two halves.** `prepend.php` only calls `resumeFromCookie()`: is the
-  `quill` cookie a live row? Credentials are checked by `/login/index.php`
+  `__Host-quill` cookie a live row? Credentials are checked by `/login/index.php`
   alone, via `attemptPasswordLogin()`, which returns an `Auth\LoginResult`.
   Every login path must end in `establishSession()` (regenerates the session
   id, drops the pre-login CSRF token, issues the cookie).
 - **Cookies.** The `cookies` table holds the SHA-256 of the token, never the
   token, plus `expires_at` (30 days, enforced by `Database\CookieRepository`).
   Logout deletes every row for the user. Flags come from
-  `Auth\CookieOptions`: Secure, HttpOnly, SameSite=Lax.
+  `Auth\CookieOptions`: Secure, HttpOnly, SameSite=Lax. The cookie is
+  host-only and named `__Host-quill` (`CookieOptions::name()`). Never give it
+  a `domain`: that sends the login token to every subdomain, and browsers
+  drop a `__Host-` cookie that has one.
 - **CSRF.** One token per session (`Security\CSRFProtectaroo`), checked in
   `prepend.php` on every non-GET before page code runs. Forms emit
   `<?= $csrf->field() ?>`; fetch() sends `X-CSRF-Token: <?= json_encode($csrf->getToken()) ?>`.
