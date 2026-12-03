@@ -157,6 +157,14 @@ when an entry saves; phones can unload the tab while the photo picker is open.
 Don't use Quick as an iOS home-screen app: `window.open()` then leaves the app.
 
 ### Debugging
+**Errors are hidden by default.** `Security\ErrorOutput::hide()` runs right
+after the autoloader in `prepend.php`: errors go to DreamHost's error log, and
+an uncaught exception gets a plain 500 page and a one-line log entry without
+the stack trace (a trace carries arguments). `$display_errors = true` in
+`Config.php` calls `show()` and puts everything back on screen. Never set that
+on a site strangers can reach, and never `ini_set('display_errors', ...)`
+anywhere else.
+
 Set `?debug=N` parameter in URLs to enable debug output (where N is debug level 1-6). Higher levels show more verbose output.
 
 ### Authentication
