@@ -11,4 +11,8 @@ class Config
     public string $dbUser = "";
     public string $dbPass = "";
     public string $dbName = "";
+
+    // Errors go to the error log. true puts them on screen; never on a site
+    // strangers can reach.
+    public bool $display_errors = false;
 }
