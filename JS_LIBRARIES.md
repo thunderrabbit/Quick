@@ -6,11 +6,11 @@ There is no build step, no npm, no import map and no `import`. PHP names no
 
 ## jQuery
 
-- **Version**: 3.6.0 (header of the served file reads `jQuery JavaScript Library v3.6.0`)
-- **Loaded at**: `templates/poster/index.tpl.php:13`, `src="https://code.jquery.com/jquery-3.6.0.js"`
+- **Version**: 4.1.0 (header of the served file reads `jQuery JavaScript Library v4.1.0`)
+- **Loaded at**: `templates/poster/index.tpl.php:13`, `src="https://code.jquery.com/jquery-4.1.0.js"`
 - **How**: CDN (code.jquery.com), unminified file
 - **Needs**: nothing
-- **Latest**: 4.1.0 on npm. Newest 3.x is 3.8.0. Looked at https://registry.npmjs.org/jquery and https://code.jquery.com/jquery/ on 2026-12-03.
+- **Latest**: 4.1.0 on npm. Looked at https://registry.npmjs.org/jquery and https://code.jquery.com/jquery/ on 2026-12-03.
 - **Depended on by**: jQuery UI below, and the inline `$(function () {...})` that attaches the datepicker (`templates/poster/index.tpl.php:15`).
 
 ## jQuery UI
