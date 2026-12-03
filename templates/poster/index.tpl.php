@@ -9,9 +9,9 @@
     <meta name="description" content="" />
     <link rel="stylesheet" href="/css/styles.css">
 
-    <link rel="stylesheet" href="https://code.jquery.com/ui/1.13.2/themes/base/jquery-ui.css">
+    <link rel="stylesheet" href="https://code.jquery.com/ui/1.14.2/themes/base/jquery-ui.css">
     <script src="https://code.jquery.com/jquery-3.6.0.js" integrity="sha384-S58meLBGKxIiQmJ/pJ8ilvFUcGcqgla+mWH9EEKGm6i6rKxSTA2kpXJQJ8n7XK4w" crossorigin="anonymous"></script>
-    <script src="https://code.jquery.com/ui/1.13.2/jquery-ui.js" integrity="sha384-EZJUCwX9EfOmrML5/1WejmhFx/azi54nnVfOndPu+VTQKOHabXXC9eS7VFdkLz0V" crossorigin="anonymous"></script>
+    <script src="https://code.jquery.com/ui/1.14.2/jquery-ui.js" integrity="sha384-sLsvouCXvbq3gcmJ2ByNHuPgQqCFvM1zxo0tilJPdEbKHcTG7M+F/9TU/VEEEIwf" crossorigin="anonymous"></script>
     <script>
         $(function () {
             $("#dp").datepicker({

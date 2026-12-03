@@ -15,12 +15,12 @@ There is no build step, no npm, no import map and no `import`. PHP names no
 
 ## jQuery UI
 
-- **Version**: 1.13.2 (header of the served file reads `jQuery UI - v1.13.2 - 2022-07-14`)
-- **Loaded at**: `templates/poster/index.tpl.php:14`, `src="https://code.jquery.com/ui/1.13.2/jquery-ui.js"`
-  and its stylesheet at `templates/poster/index.tpl.php:12`, `href="https://code.jquery.com/ui/1.13.2/themes/base/jquery-ui.css"`
+- **Version**: 1.14.2 (header of the served file reads `jQuery UI - v1.14.2 - 2026-01-28`)
+- **Loaded at**: `templates/poster/index.tpl.php:14`, `src="https://code.jquery.com/ui/1.14.2/jquery-ui.js"`
+  and its stylesheet at `templates/poster/index.tpl.php:12`, `href="https://code.jquery.com/ui/1.14.2/themes/base/jquery-ui.css"`
 - **How**: CDN (code.jquery.com), the full unminified bundle
-- **Needs**: jQuery. 1.13.2 works with jQuery 1.8 and later. 1.14.x declares jQuery `>=1.12.0 <5.0.0`.
-- **Latest**: 1.14.2 on npm; newest 1.13.x is 1.13.3. Looked at https://registry.npmjs.org/jquery-ui on 2026-12-03.
+- **Needs**: jQuery. 1.14.2 declares jQuery `>=1.12.0 <5.0.0`, so it runs on jQuery 3 and 4. It moved first so the jQuery 4 move can follow.
+- **Latest**: 1.14.2 on npm. Looked at https://registry.npmjs.org/jquery-ui on 2026-12-03.
 - **Used for**: only the `datepicker` widget, on `#dp`.
 
 ## The site's own scripts
@@ -38,6 +38,6 @@ All inline in `templates/poster/index.tpl.php`; no `.js` files in the repo.
 ## Notes for later steps
 
 - The two libraries are only needed for the datepicker. That is the one jQuery use, so a native `<input type="date">` or a small replacement would let both go; this is a decision for a later step.
-- jQuery 3.6.0 to 3.8.0 and jQuery UI 1.13.2 to 1.13.3 stay within the same major lines. jQuery UI must move with or after jQuery.
+- jQuery UI is on 1.14.2, which runs on jQuery 3 and 4, so it went before the jQuery 4 move.
 - Both script tags carry `integrity="sha384-..."` and `crossorigin="anonymous"` (js_pinned). The jQuery UI stylesheet has no hash; the step covers scripts only.
 - code.jquery.com keeps old releases at the same paths, so nothing here needs a different CDN path.
