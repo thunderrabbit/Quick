@@ -39,5 +39,5 @@ All inline in `templates/poster/index.tpl.php`; no `.js` files in the repo.
 
 - The two libraries are only needed for the datepicker. That is the one jQuery use, so a native `<input type="date">` or a small replacement would let both go; this is a decision for a later step.
 - jQuery 3.6.0 to 3.8.0 and jQuery UI 1.13.2 to 1.13.3 stay within the same major lines. jQuery UI must move with or after jQuery.
-- Neither script has an `integrity` attribute.
+- Both script tags carry `integrity="sha384-..."` and `crossorigin="anonymous"` (js_pinned). The jQuery UI stylesheet has no hash; the step covers scripts only.
 - code.jquery.com keeps old releases at the same paths, so nothing here needs a different CDN path.
