@@ -33,7 +33,7 @@ class IsLoggedIn
      */
     public function resumeFromCookie(\Mlaphp\Request $mla_request): void
     {
-        $cookie = $mla_request->cookie[$this->cookie_name] ?? '';
+        $cookie = $mla_request->cookie[$this->cookieName()] ?? '';
         if (!is_string($cookie) || $cookie === '') {
             return;
         }
@@ -104,7 +104,7 @@ class IsLoggedIn
         $this->di_cookies->issue($user_id, hash('sha256', $cookie), self::COOKIE_LIFETIME);
 
         $cookie_options = CookieOptions::build(time() + self::COOKIE_LIFETIME);
-        setcookie($this->cookie_name, $cookie, $cookie_options);
+        setcookie($this->cookieName(), $cookie, $cookie_options);
     }
 
 
@@ -141,7 +141,16 @@ class IsLoggedIn
     private function killCookie(): void
     {
         $cookie_options = CookieOptions::build(time() - 3600);
-        setcookie($this->cookie_name, '', $cookie_options);
+        setcookie($this->cookieName(), '', $cookie_options);
         $this->who_is_logged_in = 0;
+    }
+
+    /**
+     * The remember-me cookie's name in the browser: `quill` behind the
+     * __Host- prefix. Every read and write of the cookie uses it.
+     */
+    private function cookieName(): string
+    {
+        return CookieOptions::name($this->cookie_name);
     }
 }
