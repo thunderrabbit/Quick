@@ -145,7 +145,13 @@
         <div class="PageLogo"><img src="/images/QuickLogo.png" alt="" /></div>
         <div class="PagePanel">
             <?php
-            echo "<br>logged in! <a href='/logout'>Log out</a>";
+            echo "<br>logged in! ";
+            ?>
+            <form method="post" action="/logout" style="display: inline;">
+                <?= $csrf->field() ?>
+                <button type="submit">Log out</button>
+            </form>
+            <?php
 
             // current time in JST timezone 24 hour format
             date_default_timezone_set(timezoneId: 'Asia/Tokyo');
