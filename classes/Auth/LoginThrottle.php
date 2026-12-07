@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Auth;
 
 /**
- * Counts failed password logins and says when to stop checking passwords.
+ * Counts login attempts and says when to stop checking passwords.
  *
  * Two independent limits inside one sliding window:
  *   - per username, so one account cannot be brute-forced from many IPs
@@ -98,41 +98,6 @@ class LoginThrottle
             }
             throw $e;
         }
-    }
-
-    public function isThrottled(string $username, string $ip_address): bool
-    {
-        $since = $this->windowStart();
-
-        $by_username = $this->countSince(
-            "SELECT COUNT(*) FROM `login_attempts` WHERE `username` = ? AND `attempted_at` > ?",
-            [self::normalizeUsername($username), $since]
-        );
-        if ($by_username >= self::MAX_FAILURES_PER_USERNAME) {
-            return true;
-        }
-
-        $ip_bin = IPBin::ipToBinary($ip_address);
-        if ($ip_bin === '') {
-            return false;
-        }
-        $by_ip = $this->countSince(
-            "SELECT COUNT(*) FROM `login_attempts` WHERE `ip_address` = ? AND `attempted_at` > ?",
-            [$ip_bin, $since]
-        );
-        return $by_ip >= self::MAX_FAILURES_PER_IP;
-    }
-
-    public function recordFailure(string $username, string $ip_address): void
-    {
-        $ip_bin = IPBin::ipToBinary($ip_address);
-        $this->run(
-            "INSERT INTO `login_attempts` (`username`, `ip_address`, `attempted_at`) VALUES (?, ?, ?)",
-            [self::normalizeUsername($username), $ip_bin === '' ? null : $ip_bin, $this->format($this->now)]
-        );
-        // Rows older than the window never count again. Purging on the failure
-        // path keeps the table bounded without a cron entry.
-        $this->run("DELETE FROM `login_attempts` WHERE `attempted_at` <= ?", [$this->windowStart()]);
     }
 
     /**

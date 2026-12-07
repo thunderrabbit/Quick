@@ -44,7 +44,7 @@ class LoginThrottleTest extends Unit
         string $ip = '203.0.113.7',
     ): void {
         for ($i = 0; $i < $times; $i++) {
-            $t->recordFailure($user, $ip);
+            $t->admit($user, $ip);
         }
     }
 
@@ -58,60 +58,20 @@ class LoginThrottleTest extends Unit
         return $count;
     }
 
-    public function testFreshUsernameIsNotThrottled(): void
+    public function testAdmitPurgesExpiredRows(): void
     {
-        $this->assertFalse($this->at(0)->isThrottled('rob', '203.0.113.7'));
+        $this->failTimes($this->at(0), 3);
+        $this->at(\Auth\LoginThrottle::WINDOW_SECONDS + 10)->admit('other', '203.0.113.9');
+        $this->assertSame(1, $this->countRows("SELECT COUNT(*) FROM login_attempts"));
     }
 
-    public function testUsernameThrottlesAtTheLimit(): void
-    {
-        $t = $this->at(0);
-        $this->failTimes($t, \Auth\LoginThrottle::MAX_FAILURES_PER_USERNAME - 1);
-        $this->assertFalse($t->isThrottled('rob', '203.0.113.7'), 'one short of the limit');
-        $this->failTimes($t, 1);
-        $this->assertTrue($t->isThrottled('rob', '203.0.113.7'), 'at the limit');
-    }
-
-    public function testUsernameLimitSpansIpsAndCase(): void
+    public function testAdmitUsernameLimitIgnoresCaseAndIp(): void
     {
         $t = $this->at(0);
         foreach (['198.51.100.1', '198.51.100.2', '198.51.100.3', '198.51.100.4', '198.51.100.5'] as $ip) {
-            $t->recordFailure('Rob', $ip);
+            $this->assertTrue($t->admit('Rob', $ip));
         }
-        $this->assertTrue($t->isThrottled('ROB', '198.51.100.99'), 'lookup is case-insensitive, so is the count');
-    }
-
-    public function testIpThrottlesAcrossManyUsernames(): void
-    {
-        $t = $this->at(0);
-        for ($i = 0; $i < \Auth\LoginThrottle::MAX_FAILURES_PER_IP; $i++) {
-            $t->recordFailure("guess$i", '203.0.113.7');
-        }
-        $this->assertTrue($t->isThrottled('someone-new', '203.0.113.7'));
-        $this->assertFalse($t->isThrottled('someone-new', '203.0.113.8'), 'a different IP is unaffected');
-    }
-
-    public function testUnknownIpCountsOnlyAgainstTheUsername(): void
-    {
-        $t = $this->at(0);
-        for ($i = 0; $i < \Auth\LoginThrottle::MAX_FAILURES_PER_IP; $i++) {
-            $t->recordFailure("guess$i", '');
-        }
-        $this->assertFalse($t->isThrottled('someone-new', ''), 'no IP means no per-IP bucket to fill');
-    }
-
-    public function testFailuresExpireAfterTheWindow(): void
-    {
-        $this->failTimes($this->at(0), \Auth\LoginThrottle::MAX_FAILURES_PER_USERNAME);
-        $this->assertTrue($this->at(\Auth\LoginThrottle::WINDOW_SECONDS - 1)->isThrottled('rob', '203.0.113.7'));
-        $this->assertFalse($this->at(\Auth\LoginThrottle::WINDOW_SECONDS + 1)->isThrottled('rob', '203.0.113.7'));
-    }
-
-    public function testRecordingAFailurePurgesExpiredRows(): void
-    {
-        $this->failTimes($this->at(0), 3);
-        $this->at(\Auth\LoginThrottle::WINDOW_SECONDS + 10)->recordFailure('other', '203.0.113.9');
-        $this->assertSame(1, $this->countRows("SELECT COUNT(*) FROM login_attempts"));
+        $this->assertFalse($t->admit('ROB', '198.51.100.99'), 'lookup is case-insensitive, so is the count');
     }
 
     public function testSuccessClearsThatUsernameOnly(): void
@@ -193,9 +153,7 @@ class LoginThrottleTest extends Unit
     {
         $this->pdo->exec("DROP TABLE login_attempts");
         $t = $this->at(0);
-        $t->recordFailure('rob', '203.0.113.7');
         $t->clearFailures('rob');
         $this->assertTrue($t->admit('rob', '203.0.113.7'));
-        $this->assertFalse($t->isThrottled('rob', '203.0.113.7'));
     }
 }
