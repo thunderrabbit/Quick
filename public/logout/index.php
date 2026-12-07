@@ -11,6 +11,13 @@ include_once $matches[1] . '/prepend.php';
 /** @var \Auth\IsLoggedIn $is_logged_in */
 /** @var \Security\CSRFProtectaroo $csrfProtect */
 
+// Only a POST (which prepend.php has already checked for the CSRF token)
+// logs anyone out; a link or an <img> on another site sends a GET.
+if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
+    header('Location: /');
+    exit;
+}
+
 $is_logged_in->logout();
 $page = new \Template(config: $config, csrf: $csrfProtect);
 $page->setTemplate(template_file: "logout/index.tpl.php");
