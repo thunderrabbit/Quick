@@ -55,8 +55,10 @@ class IsLoggedIn
      * BadCredentials has no side effects; the caller shows one generic
      * message for it so a guesser cannot learn which logins exist.
      */
-    public function attemptPasswordLogin(string $email, string $password): LoginResult
-    {
+    public function attemptPasswordLogin(
+        string $email,
+        #[\SensitiveParameter] string $password
+    ): LoginResult {
         $ip_address = is_string($_SERVER['REMOTE_ADDR'] ?? null) ? $_SERVER['REMOTE_ADDR'] : '';
         // The attempt is counted here, before the password is looked at, so a
         // burst of parallel guesses cannot all slip in ahead of the first
@@ -109,8 +111,9 @@ class IsLoggedIn
     }
 
 
-    private function getUserIdForCookieInDatabase(string $cookie): int
-    {
+    private function getUserIdForCookieInDatabase(
+        #[\SensitiveParameter] string $cookie
+    ): int {
         return $this->di_cookies->findUserId(hash('sha256', $cookie));
     }
     public function isLoggedIn(): bool

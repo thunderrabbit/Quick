@@ -24,8 +24,10 @@ class PasswordRepository
      * unknown, the user has no hash, or the password is wrong. The caller
      * must not tell those apart to a visitor.
      */
-    public function verifyLogin(string $email, string $password): int
-    {
+    public function verifyLogin(
+        string $email,
+        #[\SensitiveParameter] string $password
+    ): int {
         $stmt = $this->di_pdo->prepare(
             "SELECT `user_id`, `php_pw_hash` FROM `users` WHERE LOWER(`email`) = LOWER(?) LIMIT 1"
         );
