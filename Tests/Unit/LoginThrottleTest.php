@@ -131,12 +131,71 @@ class LoginThrottleTest extends Unit
         );
     }
 
+    public function testAdmitCountsTheAttemptBeforeAnyPasswordCheck(): void
+    {
+        $t = $this->at(0);
+        $this->assertTrue($t->admit('rob', '203.0.113.7'));
+        $this->assertSame(1, $this->countRows("SELECT COUNT(*) FROM login_attempts"));
+    }
+
+    public function testAdmitRefusesTheAttemptAfterTheUsernameLimit(): void
+    {
+        $t = $this->at(0);
+        for ($i = 0; $i < \Auth\LoginThrottle::MAX_FAILURES_PER_USERNAME; $i++) {
+            $this->assertTrue($t->admit('rob', '203.0.113.7'), "attempt $i is inside the limit");
+        }
+        $this->assertFalse($t->admit('ROB', '198.51.100.99'), 'one over the limit, from another IP');
+    }
+
+    public function testAdmitRefusesTheAttemptAfterTheIpLimit(): void
+    {
+        $t = $this->at(0);
+        for ($i = 0; $i < \Auth\LoginThrottle::MAX_FAILURES_PER_IP; $i++) {
+            $this->assertTrue($t->admit("guess$i", '203.0.113.7'));
+        }
+        $this->assertFalse($t->admit('someone-new', '203.0.113.7'));
+        $this->assertTrue($t->admit('someone-new', '203.0.113.8'), 'a different IP is unaffected');
+    }
+
+    public function testARefusedAttemptDoesNotExtendTheLockout(): void
+    {
+        $t = $this->at(0);
+        for ($i = 0; $i < \Auth\LoginThrottle::MAX_FAILURES_PER_USERNAME; $i++) {
+            $t->admit('rob', '203.0.113.7');
+        }
+        $t->admit('rob', '203.0.113.7');
+        $this->assertSame(
+            \Auth\LoginThrottle::MAX_FAILURES_PER_USERNAME,
+            $this->countRows("SELECT COUNT(*) FROM login_attempts")
+        );
+    }
+
+    public function testAdmitAfterTheWindowStartsFresh(): void
+    {
+        $t = $this->at(0);
+        for ($i = 0; $i < \Auth\LoginThrottle::MAX_FAILURES_PER_USERNAME; $i++) {
+            $t->admit('rob', '203.0.113.7');
+        }
+        $later = $this->at(\Auth\LoginThrottle::WINDOW_SECONDS + 1);
+        $this->assertTrue($later->admit('rob', '203.0.113.7'));
+        $this->assertSame(1, $this->countRows("SELECT COUNT(*) FROM login_attempts"));
+    }
+
+    public function testAdmitWithoutAnIpCountsOnlyTheUsername(): void
+    {
+        $t = $this->at(0);
+        for ($i = 0; $i < \Auth\LoginThrottle::MAX_FAILURES_PER_IP + 1; $i++) {
+            $this->assertTrue($t->admit("guess$i", ''));
+        }
+    }
+
     public function testMissingTableMeansNoThrottleAndNoCrash(): void
     {
         $this->pdo->exec("DROP TABLE login_attempts");
         $t = $this->at(0);
         $t->recordFailure('rob', '203.0.113.7');
         $t->clearFailures('rob');
+        $this->assertTrue($t->admit('rob', '203.0.113.7'));
         $this->assertFalse($t->isThrottled('rob', '203.0.113.7'));
     }
 }

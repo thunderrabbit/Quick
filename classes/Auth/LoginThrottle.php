@@ -38,6 +38,68 @@ class LoginThrottle
         $this->now = $now ?? new \DateTimeImmutable();
     }
 
+    /**
+     * Counts this login attempt, then says whether its password may be
+     * checked. Every attempt is written down before anyone looks at the
+     * password, so a burst of parallel requests each sees the others: asking
+     * first and recording after the password fails lets all of them through
+     * before the first failure lands.
+     *
+     * An attempt over a limit takes its own row back out, so a refused guess
+     * does not push the end of someone's lockout further away. A correct
+     * password clears the username's rows through clearFailures().
+     */
+    public function admit(string $username, string $ip_address): bool
+    {
+        $ip_bin = IPBin::ipToBinary($ip_address);
+        $inserted = $this->insertAttempt(
+            self::normalizeUsername($username),
+            $ip_bin === '' ? null : $ip_bin
+        );
+        if ($inserted === null) {
+            // No login_attempts table: no throttle.
+            return true;
+        }
+        // Rows older than the window never count again. Purging here keeps
+        // the table bounded without a cron entry.
+        $since = $this->windowStart();
+        $this->run("DELETE FROM `login_attempts` WHERE `attempted_at` <= ?", [$since]);
+
+        $by_username = $this->countSince(
+            "SELECT COUNT(*) FROM `login_attempts` WHERE `username` = ? AND `attempted_at` > ?",
+            [self::normalizeUsername($username), $since]
+        );
+        $by_ip = $ip_bin === '' ? 0 : $this->countSince(
+            "SELECT COUNT(*) FROM `login_attempts` WHERE `ip_address` = ? AND `attempted_at` > ?",
+            [$ip_bin, $since]
+        );
+
+        if ($by_username > self::MAX_FAILURES_PER_USERNAME || $by_ip > self::MAX_FAILURES_PER_IP) {
+            $this->run("DELETE FROM `login_attempts` WHERE `login_attempt_id` = ?", [$inserted]);
+            return false;
+        }
+        return true;
+    }
+
+    /**
+     * @return string|null the new row's id, or null when the table is missing
+     */
+    private function insertAttempt(string $username, ?string $ip_bin): ?string
+    {
+        try {
+            $stmt = $this->di_pdo->prepare(
+                "INSERT INTO `login_attempts` (`username`, `ip_address`, `attempted_at`) VALUES (?, ?, ?)"
+            );
+            $stmt->execute([$username, $ip_bin, $this->format($this->now)]);
+            return $this->di_pdo->lastInsertId() ?: '';
+        } catch (\PDOException $e) {
+            if ($this->isMissingTable($e)) {
+                return null;
+            }
+            throw $e;
+        }
+    }
+
     public function isThrottled(string $username, string $ip_address): bool
     {
         $since = $this->windowStart();
