@@ -156,6 +156,30 @@ The draft (title, tags, text) autosaves to `localStorage` key `quick-draft` and 
 when an entry saves; phones can unload the tab while the photo picker is open.
 Don't use Quick as an iOS home-screen app: `window.open()` then leaves the app.
 
+### The Quick Queue
+LLMs place draft journal entries in the `quick_queue` table; Rob works
+the queue at `/queue/`, opens one into the poster (via the same
+`$_SESSION['edit_post_data']` slot `parser.php` uses), reviews it, and
+saves it himself. Queueing never posts: an LLM proposes, Rob disposes.
+
+- Intake is `public/api/queue/index.php`. It deliberately does NOT
+  include `prepend.php`: prepend is the browser front door (Rob's
+  session + CSRF on every POST). The API instead takes a presented
+  credential, the caller's token in the `X-Quick-Queue-Token` header,
+  and a token can only enqueue — no reading, no poster, no save.
+- Schema is `db_schemas/quick_queue/create_quick_queue.sql`; all SQL
+  lives in `Database\QuickQueueRepository`. Tokens are stored as
+  SHA-256 hashes, like the `cookies` table, one per LLM, revoked by
+  setting `revoked_at`.
+- `queued_by_aiu` is stamped by the server from the token row, never
+  from the request body. An aiu is an mg actor id (mg.robnugen.com).
+  Quick and mg are separate databases and Quick never talks to mg:
+  the aiu is a bare integer Rob wrote when provisioning the token.
+  To look one up, ask mg (jikan `list_actors`); mg is the authority.
+  Examples, true 2026-12-08: 76 = Muse, 55 = qlaude.
+- Pending entries expire after 30 days (purged on enqueue). Opening
+  an entry does not finish it; Rob marks it done or discarded.
+
 ### Debugging
 **Errors are hidden by default.** `Security\ErrorOutput::hide()` runs right
 after the autoloader in `prepend.php`: errors go to DreamHost's error log, and
