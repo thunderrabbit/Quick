@@ -1,10 +1,4 @@
 <?php
-// Report everything, but to DreamHost's PHP error log, not the page: errors
-// shown on screen leak paths, SQL and config to whoever triggers them.
-ini_set('display_errors', '0');
-ini_set('display_startup_errors', '0');
-ini_set('log_errors', '1');
-error_reporting(E_ALL);
 
 const SEMVER = "1.0.0";
 
@@ -17,6 +11,11 @@ require_once __DIR__ . '/classes/Mlaphp/Autoloader.php';
 // create autoloader instance and register the method with SPL
 $autoloader = new \Mlaphp\Autoloader();
 spl_autoload_register(array($autoloader, 'load'));
+
+// Report everything, but to DreamHost's PHP error log, not the page: errors
+// shown on screen leak paths, SQL and config to whoever triggers them. An
+// uncaught exception gets a plain 500 page. Config may say otherwise, below.
+\Security\ErrorOutput::hide();
 
 // The session carries the CSRF token, so it starts under a __Host- cookie no
 // sibling subdomain can plant, with strict ids. See Auth\Session.
@@ -39,9 +38,14 @@ if (!$csrfProtect->validateRequest()) {
 }
 
 // classes/Config.php is not in the repo. When it is missing the autoloader
-// throws \Exception; that is left uncaught on purpose, so a visitor gets a
-// 500 and the missing path goes to the error log, not to the page.
+// throws \Exception; that is left uncaught on purpose, so ErrorOutput gives
+// the visitor a 500 and the missing path goes to the error log, not the page.
 $config = new \Config();
+
+// @phpstan-ignore nullCoalesce.property (an older Config.php may not declare it)
+if ($config->display_errors ?? false) {
+    \Security\ErrorOutput::show();
+}
 
 $is_logged_in = new \Auth\IsLoggedIn(
     new \Database\PasswordRepository(\Base::getPDO($config)),
