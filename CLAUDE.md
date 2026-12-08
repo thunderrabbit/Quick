@@ -240,6 +240,11 @@ which defines `LOGIN_PAGE` before including it.
   alone, via `attemptPasswordLogin()`, which returns an `Auth\LoginResult`.
   Every login path must end in `establishSession()` (regenerates the session
   id, drops the pre-login CSRF token, issues the cookie).
+- **Unknown email.** Answering faster for an email no user has would tell a
+  guesser which are real, so `Database\PasswordRepository` runs
+  `password_verify()` against a fixed bcrypt hash (default cost 12) in that
+  case and discards the result. Change that hash if real users' hashes change
+  algorithm or cost.
 - **Cookies.** The `cookies` table holds the SHA-256 of the token, never the
   token, plus `expires_at` (30 days, enforced by `Database\CookieRepository`).
   Logout deletes every row for the user. Flags come from
