@@ -25,7 +25,7 @@ $appRoot = $matches[1];
 
 require_once $appRoot . '/classes/Mlaphp/Autoloader.php';
 $autoloader = new \Mlaphp\Autoloader();
-spl_autoload_register(array($autoloader, 'load'));
+spl_autoload_register($autoloader->load(...));
 
 header('Content-Type: application/json');
 
