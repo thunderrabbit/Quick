@@ -28,7 +28,7 @@ namespace Database;
  * an in-memory SQLite.
  *
  * @phpstan-type QueueEntry array{
- *     id: int, title: string, tags: string, post_content: string,
+ *     quick_queue_id: int, title: string, tags: string, post_content: string,
  *     source_url: ?string, queued_by_aiu: int, status: string,
  *     created_at: string, opened_at: ?string, finished_at: ?string,
  *     expires_at: string,
@@ -63,7 +63,7 @@ class QuickQueueRepository
     }
 
     /**
-     * Place one entry in the queue for Rob. Returns the queue id.
+     * Place one entry in the queue for Rob. Returns its quick_queue_id.
      */
     public function enqueue(
         int $queued_by_aiu,
@@ -103,55 +103,55 @@ class QuickQueueRepository
         $stmt = $this->di_pdo->prepare(
             "SELECT * FROM `quick_queue`
              WHERE `status` = 'pending' AND `expires_at` > ?
-             ORDER BY `created_at` ASC, `id` ASC"
+             ORDER BY `created_at` ASC, `quick_queue_id` ASC"
         );
         $stmt->execute([$this->format($this->now)]);
         return array_values(array_map(self::entry(...), $stmt->fetchAll()));
     }
 
     /**
-     * One entry by id, whatever its status, or null.
+     * One entry by quick_queue_id, whatever its status, or null.
      *
      * @return QueueEntry|null
      */
-    public function get(int $id): ?array
+    public function get(int $quick_queue_id): ?array
     {
         $stmt = $this->di_pdo->prepare(
-            "SELECT * FROM `quick_queue` WHERE `id` = ? LIMIT 1"
+            "SELECT * FROM `quick_queue` WHERE `quick_queue_id` = ? LIMIT 1"
         );
-        $stmt->execute([$id]);
+        $stmt->execute([$quick_queue_id]);
         $row = $stmt->fetch();
         return $row === false ? null : self::entry($row);
     }
 
     /** Rob loaded this entry into the poster. It stays pending. */
-    public function markOpened(int $id): void
+    public function markOpened(int $quick_queue_id): void
     {
         $stmt = $this->di_pdo->prepare(
-            "UPDATE `quick_queue` SET `opened_at` = ? WHERE `id` = ? AND `status` = 'pending'"
+            "UPDATE `quick_queue` SET `opened_at` = ? WHERE `quick_queue_id` = ? AND `status` = 'pending'"
         );
-        $stmt->execute([$this->format($this->now), $id]);
+        $stmt->execute([$this->format($this->now), $quick_queue_id]);
     }
 
     /** Rob saved it (or handled it another way). Terminal. */
-    public function markDone(int $id): void
+    public function markDone(int $quick_queue_id): void
     {
-        $this->finish($id, 'done');
+        $this->finish($quick_queue_id, 'done');
     }
 
     /** Rob decided not to post it. Terminal. */
-    public function markDiscarded(int $id): void
+    public function markDiscarded(int $quick_queue_id): void
     {
-        $this->finish($id, 'discarded');
+        $this->finish($quick_queue_id, 'discarded');
     }
 
-    private function finish(int $id, string $status): void
+    private function finish(int $quick_queue_id, string $status): void
     {
         $stmt = $this->di_pdo->prepare(
             "UPDATE `quick_queue` SET `status` = ?, `finished_at` = ?
-             WHERE `id` = ? AND `status` = 'pending'"
+             WHERE `quick_queue_id` = ? AND `status` = 'pending'"
         );
-        $stmt->execute([$status, $this->format($this->now), $id]);
+        $stmt->execute([$status, $this->format($this->now), $quick_queue_id]);
     }
 
     /** Pending entries past their expiry are deleted, as with cookies. */
@@ -175,7 +175,7 @@ class QuickQueueRepository
         $text = fn(string $column): string => is_scalar($row[$column] ?? null) ? (string) $row[$column] : '';
         $textOrNull = fn(string $column): ?string => isset($row[$column]) ? $text($column) : null;
         return [
-            'id'            => (int) $text('id'),
+            'quick_queue_id' => (int) $text('quick_queue_id'),
             'title'         => $text('title'),
             'tags'          => $text('tags'),
             'post_content'  => $text('post_content'),

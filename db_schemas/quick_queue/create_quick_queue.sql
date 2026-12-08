@@ -18,7 +18,7 @@
 -- 76 = Muse, 55 = qlaude. mg wins on any disagreement.)
 
 CREATE TABLE `quick_queue` (
-  `id` BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  `quick_queue_id` BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
   `title` VARCHAR(255) NOT NULL DEFAULT '',
   `tags` VARCHAR(255) NOT NULL DEFAULT '',
   `post_content` MEDIUMTEXT NOT NULL,

@@ -35,19 +35,19 @@
 
                     <form action="/queue/" method="POST" style="display:inline">
                         <?= $csrf->field() ?>
-                        <input type="hidden" name="id" value="<?php echo (int) $entry['id']; ?>">
+                        <input type="hidden" name="quick_queue_id" value="<?php echo (int) $entry['quick_queue_id']; ?>">
                         <input type="hidden" name="action" value="open">
                         <input type="submit" value="Open in poster" class="greyishBtn">
                     </form>
                     <form action="/queue/" method="POST" style="display:inline">
                         <?= $csrf->field() ?>
-                        <input type="hidden" name="id" value="<?php echo (int) $entry['id']; ?>">
+                        <input type="hidden" name="quick_queue_id" value="<?php echo (int) $entry['quick_queue_id']; ?>">
                         <input type="hidden" name="action" value="done">
                         <input type="submit" value="Mark done" class="greyishBtn">
                     </form>
                     <form action="/queue/" method="POST" style="display:inline">
                         <?= $csrf->field() ?>
-                        <input type="hidden" name="id" value="<?php echo (int) $entry['id']; ?>">
+                        <input type="hidden" name="quick_queue_id" value="<?php echo (int) $entry['quick_queue_id']; ?>">
                         <input type="hidden" name="action" value="discard">
                         <input type="submit" value="Discard" class="greyishBtn">
                     </form>

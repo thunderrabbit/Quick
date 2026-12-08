@@ -30,7 +30,7 @@ class QuickQueueRepositoryTest extends Unit
         );
         $this->pdo->exec(
             "CREATE TABLE quick_queue (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                quick_queue_id INTEGER PRIMARY KEY AUTOINCREMENT,
                 title TEXT NOT NULL DEFAULT '',
                 tags TEXT NOT NULL DEFAULT '',
                 post_content TEXT NOT NULL,

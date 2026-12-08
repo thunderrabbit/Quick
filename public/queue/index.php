@@ -24,7 +24,7 @@ $queue = new \Database\QuickQueueRepository(\Base::getPDO($config));
 
 if ($mla_request->post) {
     $action = $mla_request->post['action'] ?? '';
-    $idRaw = $mla_request->post['id'] ?? 0;
+    $idRaw = $mla_request->post['quick_queue_id'] ?? 0;
     $id = is_numeric($idRaw) ? (int) $idRaw : 0;
     $entry = $id > 0 ? $queue->get($id) : null;
 

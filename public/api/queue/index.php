@@ -80,4 +80,4 @@ $id = $queue->enqueue(
 );
 
 http_response_code(201);
-echo json_encode(['id' => $id, 'queued_by_aiu' => $aiu, 'status' => 'pending']);
+echo json_encode(['quick_queue_id' => $id, 'queued_by_aiu' => $aiu, 'status' => 'pending']);
