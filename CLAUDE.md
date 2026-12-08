@@ -33,7 +33,7 @@ before every commit:
   re-check:
 
       docker run --rm --network none -v ~/work/rob/quick.robnugen.com:/app \
-        standards-codeception-runner:php8.3 php -d memory_limit=1G vendor/bin/phpcbf
+        standards-codeception-runner:php8.5 php -d memory_limit=1G vendor/bin/phpcbf
 
 Notes: composer deps are dev-only (phpcs, codeception; `vendor/` is gitignored;
 install with the `composer:2` docker image — Lemur 13's host PHP is 8.1). The
@@ -44,7 +44,7 @@ ruleset is `phpcs.xml` — PSR-12 with a few sniffs excluded and documented
 
 `phpstan.neon` (level 10, no baseline) runs with `run-phpstan.sh`. The hook in
 `.githooks/pre-commit` runs phpcs and PHPStan on exactly what is staged, in the
-php8.3 runner image. Turn it on once per clone:
+php8.5 runner image. Turn it on once per clone:
 
     git config core.hooksPath .githooks
 
@@ -146,8 +146,8 @@ This creates a unique intersection of software development and narrative art whe
   `LEGACY_CLASS`), its unknown properties and its `app_path` dropped. That
   file still works until the server converts; remove the fallback only once
   every site has converted.
-- The Config classes are written for PHP 8.3, Quick's floor and its gate
-  image, not the template's 8.4 form.
+- The Config classes are written for PHP 8.3, `composer.json`'s floor, not
+  the template's 8.4 form.
 - `bin/get-next-story-word.php` does not load them. The server's
   command-line `php` is older than the web's (8.2 on 2026-12-08) and cannot
   parse typed class constants, so the tool reads `storyFile` and
@@ -275,9 +275,10 @@ was reviewed against that. A new web entry point calls `requireFloor()` too.
 `bin/get-next-story-word.php` is a command-line tool and does not, so a
 command-line `php` older than 8.6 does not stop it.
 
-Use no 8.6-only syntax. `composer.json`, `phpstan.neon` and the pre-commit
-hook stay on the PHP the gates run on (8.3); they may trail the runtime floor
-while no runner image exists for the newest PHP.
+Use no 8.6-only syntax. The pre-commit hook and the gates run on PHP 8.5,
+Quick's `php_target` in standards-mcp's `repos.yaml`; they may trail the
+runtime floor while no runner image exists for the newest PHP.
+`composer.json` still asks for `>=8.3`.
 
 ### Authentication
 
