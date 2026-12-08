@@ -112,7 +112,7 @@
                 </table>
             <?php endif; ?>
 
-            <p><a href="/admin/migrations.php">Migrations</a> — <a href="/queue/">Quick Queue</a> — <a href="https://quick.robnugen.com">Quick home</a></p>
+            <p><a href="/admin/migrations.php">Migrations</a> — <a href="/queue/">Quick Queue</a> — <a href="https://quick.robnugen.com">Quick home</a> — <a href="https://mg.robnugen.com/issues/create.php?project_id=21">Add an issue</a></p>
         </div>
     </div>
 </body>
