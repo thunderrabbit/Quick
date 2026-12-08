@@ -25,13 +25,13 @@ if ($is_logged_in->isLoggedIn()) {
 // This page is the ONLY place credentials are checked. prepend.php already
 // rejected any POST without a CSRF token before we got here.
 $login_error = '';
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+if ($mla_request->server['REQUEST_METHOD'] === 'POST') {
     $email = $mla_request->post['email'] ?? '';
     $password = $mla_request->post['pass'] ?? '';
 
     $result = \Auth\LoginResult::BadCredentials;
     if (is_string($email) && trim($email) !== '' && is_string($password) && $password !== '') {
-        $result = $is_logged_in->attemptPasswordLogin(trim($email), $password);
+        $result = $is_logged_in->attemptPasswordLogin($mla_request, trim($email), $password);
     }
 
     if ($result === \Auth\LoginResult::Success) {
