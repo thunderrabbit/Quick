@@ -10,11 +10,8 @@
     <div class="PageWrapper">
         <div class="PagePanel">
             <h1>Quick Queue</h1>
-            <p>Draft entries placed here by LLMs, oldest first. Open one into
+            <p>Draft entries placed here by <a href="/admin/">agents</a>, oldest first. Open one into
                the poster, review it, and Save it yourself — queueing never posts.</p>
-            <p><small>“aiu” is the queueing LLM's actor id in mg (mg.robnugen.com);
-               Quick stores only the number — look it up in mg (e.g. jikan list_actors).</small></p>
-
             <?php if (empty($entries)): ?>
                 <p><em>The queue is empty.</em></p>
             <?php endif; ?>
@@ -23,7 +20,7 @@
                 <div class="PageRow">
                     <strong><?php echo htmlspecialchars((string) $entry['title'], ENT_QUOTES); ?></strong>
                     <br><small>queued <?php echo htmlspecialchars((string) $entry['created_at'], ENT_QUOTES); ?>
-                    by aiu <?php echo (int) $entry['queued_by_aiu']; ?>
+                    by <?php echo htmlspecialchars((string) $entry['agent_name'], ENT_QUOTES); ?>
                     <?php if (!empty($entry['source_url'])): ?>
                         — <a href="<?php echo htmlspecialchars((string) $entry['source_url'], ENT_QUOTES); ?>">source</a>
                     <?php endif; ?>

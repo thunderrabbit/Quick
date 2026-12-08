@@ -5,33 +5,26 @@ declare(strict_types=1);
 namespace Database;
 
 /**
- * Persistence for the Quick Queue (tables `quick_queue` and
- * `quick_queue_tokens`).
+ * Persistence for the Quick Queue (table `quick_queue`).
  *
- * An LLM places a draft journal entry in the queue; Rob later opens it
- * into the poster, reviews it, and saves it himself. Queueing is the
- * only thing a token can do: no read of journal entries, no save, no
- * commit.
+ * An agent places a draft journal entry in the queue; Rob later opens
+ * it into the poster, reviews it, and saves it himself. Queueing is
+ * the only thing an agent's token can do: no read of journal entries,
+ * no save, no commit.
  *
- * Attribution: the API token identifies the LLM. `queued_by_aiu` is
- * always taken from the token row the server looked up — never from
- * anything the caller sent — so an LLM cannot queue as another aiu.
+ * Attribution: the API token identifies the agent. `quick_agent_id`
+ * is always the one the server found from the token (see
+ * QuickAgentRepository) — never anything the caller sent — so an
+ * agent cannot queue as another.
  *
- * An aiu is an mg actor id (mg.robnugen.com). Quick and mg are
- * separate databases; Quick stores the bare integer only and cannot
- * resolve it to a name. To look one up, ask mg (e.g. jikan's
- * list_actors) — mg is the authority. See schema.sql / README.md.
- *
- * Tokens are stored as SHA-256 hashes, never plaintext, following the
- * `cookies` table (see CookieRepository). Timestamps are computed in
- * PHP and the SQL kept portable so the local test can drive this on
- * an in-memory SQLite.
+ * Timestamps are computed in PHP and the SQL kept portable so the
+ * local test can drive this on an in-memory SQLite.
  *
  * @phpstan-type QueueEntry array{
  *     quick_queue_id: int, title: string, tags: string, post_content: string,
- *     source_url: ?string, queued_by_aiu: int, status: string,
- *     created_at: string, opened_at: ?string, finished_at: ?string,
- *     expires_at: string,
+ *     source_url: ?string, quick_agent_id: int, agent_name: string,
+ *     status: string, created_at: string, opened_at: ?string,
+ *     finished_at: ?string, expires_at: string,
  * }
  */
 class QuickQueueRepository
@@ -46,27 +39,10 @@ class QuickQueueRepository
     }
 
     /**
-     * The aiu a presented token belongs to, or 0 when the token is
-     * unknown or revoked. The aiu is whatever integer Rob wrote in
-     * the token row when he provisioned it — Quick has no mg
-     * connection and checks nothing against mg.
-     */
-    public function findAiuByTokenHash(string $token_hash): int
-    {
-        $stmt = $this->di_pdo->prepare(
-            "SELECT `aiu` FROM `quick_queue_tokens`
-             WHERE `token_hash` = ? AND `revoked_at` IS NULL LIMIT 1"
-        );
-        $stmt->execute([$token_hash]);
-        $aiu = $stmt->fetchColumn();
-        return $aiu === false ? 0 : (int) $aiu;
-    }
-
-    /**
      * Place one entry in the queue for Rob. Returns its quick_queue_id.
      */
     public function enqueue(
-        int $queued_by_aiu,
+        int $quick_agent_id,
         string $title,
         string $tags,
         string $post_content,
@@ -77,7 +53,7 @@ class QuickQueueRepository
         $stmt = $this->di_pdo->prepare(
             "INSERT INTO `quick_queue`
                 (`title`, `tags`, `post_content`, `source_url`,
-                 `queued_by_aiu`, `status`, `created_at`, `expires_at`)
+                 `quick_agent_id`, `status`, `created_at`, `expires_at`)
              VALUES (?, ?, ?, ?, ?, 'pending', ?, ?)"
         );
         $stmt->execute([
@@ -85,7 +61,7 @@ class QuickQueueRepository
             $tags,
             $post_content,
             $source_url,
-            $queued_by_aiu,
+            $quick_agent_id,
             $this->format($this->now),
             $this->format($this->now->modify("+{$lifetime_days} days")),
         ]);
@@ -93,17 +69,18 @@ class QuickQueueRepository
     }
 
     /**
-     * Pending entries, oldest first — Rob works the queue in the order
-     * the videos arrived.
+     * Pending entries, oldest first, each with its agent's name — Rob
+     * works the queue in the order the videos arrived.
      *
      * @return list<QueueEntry>
      */
     public function listPending(): array
     {
         $stmt = $this->di_pdo->prepare(
-            "SELECT * FROM `quick_queue`
+            "SELECT `quick_queue`.*, `quick_agents`.`name` AS `agent_name`
+             FROM `quick_queue` LEFT JOIN `quick_agents` USING (`quick_agent_id`)
              WHERE `status` = 'pending' AND `expires_at` > ?
-             ORDER BY `created_at` ASC, `quick_queue_id` ASC"
+             ORDER BY `quick_queue`.`created_at` ASC, `quick_queue_id` ASC"
         );
         $stmt->execute([$this->format($this->now)]);
         return array_values(array_map(self::entry(...), $stmt->fetchAll()));
@@ -117,7 +94,9 @@ class QuickQueueRepository
     public function get(int $quick_queue_id): ?array
     {
         $stmt = $this->di_pdo->prepare(
-            "SELECT * FROM `quick_queue` WHERE `quick_queue_id` = ? LIMIT 1"
+            "SELECT `quick_queue`.*, `quick_agents`.`name` AS `agent_name`
+             FROM `quick_queue` LEFT JOIN `quick_agents` USING (`quick_agent_id`)
+             WHERE `quick_queue_id` = ? LIMIT 1"
         );
         $stmt->execute([$quick_queue_id]);
         $row = $stmt->fetch();
@@ -180,7 +159,8 @@ class QuickQueueRepository
             'tags'          => $text('tags'),
             'post_content'  => $text('post_content'),
             'source_url'    => $textOrNull('source_url'),
-            'queued_by_aiu' => (int) $text('queued_by_aiu'),
+            'quick_agent_id' => (int) $text('quick_agent_id'),
+            'agent_name'    => $text('agent_name'),
             'status'        => $text('status'),
             'created_at'    => $text('created_at'),
             'opened_at'     => $textOrNull('opened_at'),
