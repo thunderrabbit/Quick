@@ -156,6 +156,67 @@ The draft (title, tags, text) autosaves to `localStorage` key `quick-draft` and 
 when an entry saves; phones can unload the tab while the photo picker is open.
 Don't use Quick as an iOS home-screen app: `window.open()` then leaves the app.
 
+### The Quick Queue
+Agents (LLMs) place draft journal entries in the `quick_queue` table; Rob works
+the queue at `/queue/`, opens one into the poster (via the same
+`$_SESSION['edit_post_data']` slot `parser.php` uses), reviews it, and
+saves it himself. Queueing never posts: an LLM proposes, Rob disposes.
+
+- Intake is `public/api/queue/index.php`. It deliberately does NOT
+  include `prepend.php`: prepend is the browser front door (Rob's
+  session + CSRF on every POST). The API instead takes a presented
+  credential, the caller's token in the `X-Quick-Queue-Token` header,
+  and a token can only enqueue — no reading, no poster, no save.
+- Schema is `db_schemas/02_quick_queue/create_quick_queue.sql`. The
+  queue's SQL lives in `Database\QuickQueueRepository`; agents and
+  tokens in `Database\QuickAgentRepository`.
+- **Agents are Quick's own.** `quick_agents` (PK `quick_agent_id`,
+  plus a unique `name`) is the only list of who may queue. A
+  quick_agent_id is unique on Quick and is not, per se, related to an
+  mg actor id (aiu): Quick and mg are separate databases, Quick never
+  talks to mg, and an agent here need not exist on mg at all. The
+  same LLM can be on both under the same name with two different
+  numbers. Never put an aiu in a Quick table, and never read a
+  quick_agent_id as one.
+- **Tokens** are in `quick_tokens` (PK `quick_token_id`), stored as
+  SHA-256 hashes like the `cookies` table. Rob makes and revokes them
+  at `/admin/`, which also adds agents. A token is shown once, when it
+  is made; an agent may hold two live ones so a new one can be handed
+  over before the old one is revoked. Revoking sets `revoked_at`.
+- `quick_queue.quick_agent_id` is stamped by the server from the
+  token row, never from the request body.
+- Pending entries expire after 30 days (purged on enqueue). Opening
+  an entry does not finish it; Rob marks it done or discarded.
+
+### Schema migrations
+Schema lives in `db_schemas/NN_name/*.sql` and is run from
+`/admin/migrations.php` (class `Database\Migrations`), modelled on mg's
+migrate_tables. The page lists the files not yet recorded in table
+`applied_DB_versions` and gives each two buttons: **Apply** runs the
+file and records it; **Mark as already applied** records it and runs
+nothing.
+
+- A new schema change is a new file in a new folder with the next
+  two-digit number. Folders run in number order, files in name order.
+  Never edit a file that has been applied anywhere: the page will not
+  run it again.
+- Deploy the code, then apply the file on the page. Nothing runs by
+  itself, so say in the file's header which must go first if order
+  matters.
+- First use on a database: only `00_bedrock` is offered until it has
+  run, because it creates `applied_DB_versions`. On DreamHost,
+  `01_auth_hardening` was live before the page existed: **mark** both
+  its files, do not apply them (`recreate_cookies.sql` drops the
+  `cookies` table and would log Rob out).
+- No "down". Undo in phpMyAdmin and delete the row from
+  `applied_DB_versions`; the file is pending again.
+- A file that fails part-way is not recorded, and MySQL keeps the
+  statements that ran before the failure. Tidy up by hand first.
+- Keep `;` and `--` out of quoted strings in schema files: the runner
+  strips `--` comments and splits on `;`, as mg's does.
+- Quick has one user and no admin role, so being logged in is the
+  whole gate on `/admin/`.
+
 ### Debugging
 **Errors are hidden by default.** `Security\ErrorOutput::hide()` runs right
 after the autoloader in `prepend.php`: errors go to DreamHost's error log, and
@@ -206,10 +267,10 @@ which defines `LOGIN_PAGE` before including it.
   `Auth\LoginThrottle`, `Database\CookieRepository` and
   `Database\PasswordRepository`, so their tests run on in-memory SQLite.
   There is no mysqli layer any more.
-- **Schema** is applied by hand on DreamHost (no migration runner):
-  `db_schemas/705_auth_hardening/`. `recreate_cookies.sql` must go
-  live together with the code that writes `expires_at`; either one alone
-  locks everyone out.
+- **Schema** is `db_schemas/01_auth_hardening/`, applied by hand on
+  DreamHost before the migrations page existed (see Schema migrations).
+  `recreate_cookies.sql` must go live together with the code that
+  writes `expires_at`; either one alone locks everyone out.
 
 ### File Structure for Posts
 Posts are saved as Markdown files with YAML frontmatter in a date-based directory structure: `YYYY/MM/DD{url-title}.md`
