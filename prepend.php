@@ -7,6 +7,9 @@ require_once __DIR__ . '/classes/Mlaphp/Autoloader.php';
 $autoloader = new \Mlaphp\Autoloader();
 spl_autoload_register(array($autoloader, 'load'));
 
+// Straight after the autoloader: on a PHP older than the floor, stop here.
+\Version\Php::requireFloor();
+
 // The headers every page sends, error pages included, so they go out before
 // anything can print. Among them, no site may put Quick in a frame (so nobody
 // can overlay a fake page on the Commit or Save button). That restricts

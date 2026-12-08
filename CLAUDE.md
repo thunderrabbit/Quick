@@ -263,6 +263,20 @@ login form and the error pages carry them), and `public/api/queue/index.php`, wh
 not decide that for hosts it does not run. The popup to badmin (mg #706) is a window, not a frame, so
 `frame-ancestors` does not touch it.
 
+### The PHP floor
+`Version\Php::requireFloor()` runs first, straight after the autoloader, in
+`prepend.php` and in `public/api/queue/index.php` (the web entry point that
+runs without `prepend.php`). On a PHP older than 8.6 it logs the running
+version, answers 503 with "This site needs PHP 8.6 or later." and exits. PHP
+8.6 made sessions strict, HttpOnly and SameSite=Lax by default, and the site
+was reviewed against that. A new web entry point calls `requireFloor()` too.
+`bin/get-next-story-word.php` is a command-line tool and does not, so a
+command-line `php` older than 8.6 does not stop it.
+
+Use no 8.6-only syntax. `composer.json`, `phpstan.neon` and the pre-commit
+hook stay on the PHP the gates run on (8.3); they may trail the runtime floor
+while no runner image exists for the newest PHP.
+
 ### Authentication
 
 Ported from new-DH-user-site in mg #705 (rounds 1 + 2 of the

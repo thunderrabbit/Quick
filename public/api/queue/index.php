@@ -27,6 +27,9 @@ require_once $appRoot . '/classes/Mlaphp/Autoloader.php';
 $autoloader = new \Mlaphp\Autoloader();
 spl_autoload_register($autoloader->load(...));
 
+// This entry point runs without prepend.php, so it checks the PHP floor itself.
+\Version\Php::requireFloor();
+
 // This entry point runs without prepend.php, so it sends the headers itself.
 \Security\Headers::send();
 $mla_request = new \Mlaphp\Request();
