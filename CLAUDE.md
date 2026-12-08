@@ -157,7 +157,7 @@ when an entry saves; phones can unload the tab while the photo picker is open.
 Don't use Quick as an iOS home-screen app: `window.open()` then leaves the app.
 
 ### The Quick Queue
-LLMs place draft journal entries in the `quick_queue` table; Rob works
+Agents (LLMs) place draft journal entries in the `quick_queue` table; Rob works
 the queue at `/queue/`, opens one into the poster (via the same
 `$_SESSION['edit_post_data']` slot `parser.php` uses), reviews it, and
 saves it himself. Queueing never posts: an LLM proposes, Rob disposes.
@@ -167,16 +167,24 @@ saves it himself. Queueing never posts: an LLM proposes, Rob disposes.
   session + CSRF on every POST). The API instead takes a presented
   credential, the caller's token in the `X-Quick-Queue-Token` header,
   and a token can only enqueue — no reading, no poster, no save.
-- Schema is `db_schemas/quick_queue/create_quick_queue.sql`; all SQL
-  lives in `Database\QuickQueueRepository`. Tokens are stored as
-  SHA-256 hashes, like the `cookies` table, one per LLM, revoked by
-  setting `revoked_at`.
-- `queued_by_aiu` is stamped by the server from the token row, never
-  from the request body. An aiu is an mg actor id (mg.robnugen.com).
-  Quick and mg are separate databases and Quick never talks to mg:
-  the aiu is a bare integer Rob wrote when provisioning the token.
-  To look one up, ask mg (jikan `list_actors`); mg is the authority.
-  Examples, true 2026-12-08: 76 = Muse, 55 = qlaude.
+- Schema is `db_schemas/quick_queue/create_quick_queue.sql`. The
+  queue's SQL lives in `Database\QuickQueueRepository`; agents and
+  tokens in `Database\QuickAgentRepository`.
+- **Agents are Quick's own.** `quick_agents` (PK `quick_agent_id`,
+  plus a unique `name`) is the only list of who may queue. A
+  quick_agent_id is unique on Quick and is not, per se, related to an
+  mg actor id (aiu): Quick and mg are separate databases, Quick never
+  talks to mg, and an agent here need not exist on mg at all. The
+  same LLM can be on both under the same name with two different
+  numbers. Never put an aiu in a Quick table, and never read a
+  quick_agent_id as one.
+- **Tokens** are in `quick_tokens` (PK `quick_token_id`), stored as
+  SHA-256 hashes like the `cookies` table. Rob makes and revokes them
+  at `/admin/`, which also adds agents. A token is shown once, when it
+  is made; an agent may hold two live ones so a new one can be handed
+  over before the old one is revoked. Revoking sets `revoked_at`.
+- `quick_queue.quick_agent_id` is stamped by the server from the
+  token row, never from the request body.
 - Pending entries expire after 30 days (purged on enqueue). Opening
   an entry does not finish it; Rob marks it done or discarded.
 
