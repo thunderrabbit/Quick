@@ -1,8 +1,9 @@
 # JavaScript libraries
 
-Quick loads two scripts from a CDN and has no JavaScript files of its own.
-There is no build step, no npm, no import map and no `import`. PHP names no
-`.js` file. Both load only on the entry editor page.
+Quick loads two scripts from a CDN and has one JavaScript file of its own, `public/js/send-as-hex.js`.
+There is no build step, no npm, no import map and no `import`. Only
+`templates/login/index.tpl.php` names a `.js` file (`/js/send-as-hex.js`). The two CDN
+scripts load only on the entry editor page.
 
 ## jQuery
 
@@ -25,7 +26,11 @@ There is no build step, no npm, no import map and no `import`. PHP names no
 
 ## The site's own scripts
 
-All inline in `templates/poster/index.tpl.php`; no `.js` files in the repo.
+`public/js/send-as-hex.js` is loaded by `templates/login/index.tpl.php`. On the `formdata`
+event it posts each `input[data-send-as-hex][name]` as `<name>_hex`, the hex of its UTF-8
+bytes, and drops `<name>`; `Input\PasswordField` reads it. It needs no library.
+
+The rest are inline in `templates/poster/index.tpl.php`:
 
 - line 15: attaches the jQuery UI datepicker to `#dp`
 - line 22: editor helpers, wrapping selected paragraphs in a class, and a `fetch()` call (plain JS)
@@ -33,7 +38,7 @@ All inline in `templates/poster/index.tpl.php`; no `.js` files in the repo.
 - line 330: saves the entry draft to `localStorage` (`quick-draft`)
 - line 386: for a new entry, fills in the browser's local date, time and UTC offset
 
-`templates/login/index.tpl.php` and the other templates have no scripts.
+The other templates have no scripts.
 
 ## Notes for later steps
 
