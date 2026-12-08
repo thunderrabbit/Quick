@@ -146,8 +146,10 @@ This creates a unique intersection of software development and narrative art whe
   `LEGACY_CLASS`), its unknown properties and its `app_path` dropped. That
   file still works until the server converts; remove the fallback only once
   every site has converted.
-- The Config classes are written for PHP 8.3, `composer.json`'s floor, not
-  the template's 8.4 form.
+- Rector applies the PHP 8.5 rules, so web code may use syntax up to 8.5
+  even though `composer.json` says `>=8.3`. `rector.php` skips the story
+  tool and the classes it loads; a class the tool starts loading joins that
+  list.
 - `bin/get-next-story-word.php` does not load them. The server's
   command-line `php` is older than the web's (8.2 on 2026-12-08) and cannot
   parse typed class constants, so the tool reads `storyFile` and

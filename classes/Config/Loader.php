@@ -95,6 +95,6 @@ final class Loader
         if (!class_exists($class, false)) {
             throw new EConfigInvalid(self::LEGACY_FILE . ' does not declare ' . $class);
         }
-        return (new \ReflectionClass($class))->newInstance();
+        return new \ReflectionClass($class)->newInstance();
     }
 }

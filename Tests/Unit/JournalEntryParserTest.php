@@ -40,7 +40,7 @@ class JournalEntryParserTest extends Unit
             'tags' => $tags,
             'post_content' => 'Body text.',
         ]));
-        return (new \JournalEntryParser($this->journal . $poster->post_path))->parse();
+        return new \JournalEntryParser($this->journal . $poster->post_path)->parse();
     }
 
     public function testPlainEntryRoundTrips(): void
@@ -67,7 +67,7 @@ class JournalEntryParserTest extends Unit
         $file = $this->journal . '/old.md';
         file_put_contents($file, "---\ntitle: \"Old\"\ntags: [ 2019, life ]\ndate: 2019-01-01T09:00:00+09:00\n---\n\nText\n");
 
-        $this->assertSame('2019, life', (new \JournalEntryParser($file))->parse()['tags']);
+        $this->assertSame('2019, life', new \JournalEntryParser($file)->parse()['tags']);
     }
 
     public function testTagsWrittenWithoutBracketsComeBackAsTyped(): void
@@ -75,7 +75,7 @@ class JournalEntryParserTest extends Unit
         $file = $this->journal . '/bare.md';
         file_put_contents($file, "---\ntitle: \"Bare\"\ntags: life\ndate: 2019-01-01T09:00:00+09:00\n---\n\nText\n");
 
-        $this->assertSame('life', (new \JournalEntryParser($file))->parse()['tags']);
+        $this->assertSame('life', new \JournalEntryParser($file)->parse()['tags']);
     }
 
     public function testTitleWrittenAsAListComesBackAsText(): void
@@ -83,7 +83,7 @@ class JournalEntryParserTest extends Unit
         $file = $this->journal . '/list.md';
         file_put_contents($file, "---\ntitle: [ one, two ]\ntags: [ life ]\ndate: 2019-01-01T09:00:00+09:00\n---\n\nText\n");
 
-        $this->assertSame('one, two', (new \JournalEntryParser($file))->parse()['title']);
+        $this->assertSame('one, two', new \JournalEntryParser($file)->parse()['title']);
     }
 
     public function testDateWrittenAsAListIsInvalidFrontmatter(): void
@@ -92,6 +92,6 @@ class JournalEntryParserTest extends Unit
         file_put_contents($file, "---\ntitle: \"Odd\"\ndate: [ 2019, 2020 ]\n---\n\nText\n");
 
         $this->expectException(\RuntimeException::class);
-        (new \JournalEntryParser($file))->parse();
+        new \JournalEntryParser($file)->parse();
     }
 }

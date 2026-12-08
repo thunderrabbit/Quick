@@ -103,7 +103,7 @@ class TempOSpoonerTest extends Unit
         file_put_contents('entry.md', 'hello');
 
         ob_start();
-        $pushed = (new \TempOSpooner())->addAndPushToGit('entry.md', "\u{3000}");
+        $pushed = new \TempOSpooner()->addAndPushToGit('entry.md', "\u{3000}");
         ob_end_clean();
 
         $this->assertTrue($pushed);
