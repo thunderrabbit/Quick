@@ -8,6 +8,7 @@ if (!preg_match('#^(/home/[^/]+/[^/]+)#', __DIR__, $matches)) {
 include_once $matches[1] . '/prepend.php';
 // prepend.php creates these; PHPStan can't follow a computed include path.
 /** @var \Config $config */
+/** @var \Mlaphp\Request $mla_request */
 
 // Use the repository path from the config
 $repositoryPath = $config->post_path_journal;
@@ -18,7 +19,7 @@ chdir(directory: $repositoryPath);
 $success = false;
 $message = "";
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+if ($mla_request->server['REQUEST_METHOD'] === 'POST') {
     // Instantiate TempOSpooner
     $tempOSpooner = new TempOSpooner(
         debugLevel: 0,

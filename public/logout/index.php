@@ -8,12 +8,13 @@ if (!preg_match('#^(/home/[^/]+/[^/]+)#', __DIR__, $matches)) {
 include_once $matches[1] . '/prepend.php';
 // prepend.php creates these; PHPStan can't follow a computed include path.
 /** @var \Config $config */
+/** @var \Mlaphp\Request $mla_request */
 /** @var \Auth\IsLoggedIn $is_logged_in */
 /** @var \Security\CSRFProtectaroo $csrfProtect */
 
 // Only a POST (which prepend.php has already checked for the CSRF token)
 // logs anyone out; a link or an <img> on another site sends a GET.
-if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
+if (($mla_request->server['REQUEST_METHOD'] ?? '') !== 'POST') {
     header('Location: /');
     exit;
 }

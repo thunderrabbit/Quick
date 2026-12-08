@@ -8,13 +8,14 @@ if (!preg_match('#^(/home/[^/]+/[^/]+)#', __DIR__, $matches)) {
 include_once $matches[1] . '/prepend.php';
 // prepend.php creates these; PHPStan can't follow a computed include path.
 /** @var \Config $config */
+/** @var \Mlaphp\Request $mla_request */
 /** @var \Auth\IsLoggedIn $is_logged_in */
 /** @var \Security\CSRFProtectaroo $csrfProtect */
 
 // Use the repository path from the config
 $repositoryPath = $config->post_path_journal;
 
-$debugSent = $_GET['debug'] ?? 0;
+$debugSent = $mla_request->get['debug'] ?? 0;
 $debugLevel = is_numeric($debugSent) ? (int) $debugSent : 0;
 if ($debugLevel > 0) {
     echo "<pre>Debug Level: $debugLevel</pre>";
@@ -25,7 +26,7 @@ chdir(directory: $repositoryPath);
 
 if ($is_logged_in->isLoggedIn()) {
     // Handle AJAX pull request
-    if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'pull') {
+    if ($mla_request->server['REQUEST_METHOD'] === 'POST' && isset($mla_request->post['action']) && $mla_request->post['action'] === 'pull') {
         header('Content-Type: application/json');
 
         $tempOSpooner = new TempOSpooner(debugLevel: $debugLevel);
