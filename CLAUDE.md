@@ -188,6 +188,35 @@ saves it himself. Queueing never posts: an LLM proposes, Rob disposes.
 - Pending entries expire after 30 days (purged on enqueue). Opening
   an entry does not finish it; Rob marks it done or discarded.
 
+### Schema migrations
+Schema lives in `db_schemas/NN_name/*.sql` and is run from
+`/admin/migrations.php` (class `Database\Migrations`), modelled on mg's
+migrate_tables. The page lists the files not yet recorded in table
+`applied_DB_versions` and gives each two buttons: **Apply** runs the
+file and records it; **Mark as already applied** records it and runs
+nothing.
+
+- A new schema change is a new file in a new folder with the next
+  two-digit number. Folders run in number order, files in name order.
+  Never edit a file that has been applied anywhere: the page will not
+  run it again.
+- Deploy the code, then apply the file on the page. Nothing runs by
+  itself, so say in the file's header which must go first if order
+  matters.
+- First use on a database: only `00_bedrock` is offered until it has
+  run, because it creates `applied_DB_versions`. On DreamHost,
+  `01_auth_hardening` was live before the page existed: **mark** both
+  its files, do not apply them (`recreate_cookies.sql` drops the
+  `cookies` table and would log Rob out).
+- No "down". Undo in phpMyAdmin and delete the row from
+  `applied_DB_versions`; the file is pending again.
+- A file that fails part-way is not recorded, and MySQL keeps the
+  statements that ran before the failure. Tidy up by hand first.
+- Keep `;` and `--` out of quoted strings in schema files: the runner
+  strips `--` comments and splits on `;`, as mg's does.
+- Quick has one user and no admin role, so being logged in is the
+  whole gate on `/admin/`.
+
 ### Debugging
 **Errors are hidden by default.** `Security\ErrorOutput::hide()` runs right
 after the autoloader in `prepend.php`: errors go to DreamHost's error log, and
@@ -238,10 +267,10 @@ which defines `LOGIN_PAGE` before including it.
   `Auth\LoginThrottle`, `Database\CookieRepository` and
   `Database\PasswordRepository`, so their tests run on in-memory SQLite.
   There is no mysqli layer any more.
-- **Schema** is applied by hand on DreamHost (no migration runner):
-  `db_schemas/01_auth_hardening/`. `recreate_cookies.sql` must go
-  live together with the code that writes `expires_at`; either one alone
-  locks everyone out.
+- **Schema** is `db_schemas/01_auth_hardening/`, applied by hand on
+  DreamHost before the migrations page existed (see Schema migrations).
+  `recreate_cookies.sql` must go live together with the code that
+  writes `expires_at`; either one alone locks everyone out.
 
 ### File Structure for Posts
 Posts are saved as Markdown files with YAML frontmatter in a date-based directory structure: `YYYY/MM/DD{url-title}.md`
