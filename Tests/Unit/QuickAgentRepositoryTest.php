@@ -9,7 +9,7 @@ use Database\QuickAgentRepository;
 
 /**
  * Runs against an in-memory SQLite, not the site's MySQL. The tables
- * mirror db_schemas/quick_queue/create_quick_queue.sql.
+ * mirror db_schemas/02_quick_queue/create_quick_queue.sql.
  */
 class QuickAgentRepositoryTest extends Unit
 {

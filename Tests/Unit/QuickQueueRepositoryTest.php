@@ -9,7 +9,7 @@ use Codeception\Test\Unit;
 /**
  * Runs against an in-memory SQLite, not the site's MySQL: no server,
  * no credentials, no network, gone when the process exits. The
- * tables mirror db_schemas/quick_queue/create_quick_queue.sql.
+ * tables mirror db_schemas/02_quick_queue/create_quick_queue.sql.
  */
 class QuickQueueRepositoryTest extends Unit
 {

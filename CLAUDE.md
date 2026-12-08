@@ -167,7 +167,7 @@ saves it himself. Queueing never posts: an LLM proposes, Rob disposes.
   session + CSRF on every POST). The API instead takes a presented
   credential, the caller's token in the `X-Quick-Queue-Token` header,
   and a token can only enqueue — no reading, no poster, no save.
-- Schema is `db_schemas/quick_queue/create_quick_queue.sql`. The
+- Schema is `db_schemas/02_quick_queue/create_quick_queue.sql`. The
   queue's SQL lives in `Database\QuickQueueRepository`; agents and
   tokens in `Database\QuickAgentRepository`.
 - **Agents are Quick's own.** `quick_agents` (PK `quick_agent_id`,
@@ -239,7 +239,7 @@ which defines `LOGIN_PAGE` before including it.
   `Database\PasswordRepository`, so their tests run on in-memory SQLite.
   There is no mysqli layer any more.
 - **Schema** is applied by hand on DreamHost (no migration runner):
-  `db_schemas/705_auth_hardening/`. `recreate_cookies.sql` must go
+  `db_schemas/01_auth_hardening/`. `recreate_cookies.sql` must go
   live together with the code that writes `expires_at`; either one alone
   locks everyone out.
 

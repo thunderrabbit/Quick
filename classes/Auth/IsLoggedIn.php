@@ -4,7 +4,7 @@
  * This file tries to simplify knowing if user is logged in.
  *
  * Remember-me cookies live in the `cookies` table through
- * \Database\CookieRepository; db_schemas/705_auth_hardening/ has the schema.
+ * \Database\CookieRepository; db_schemas/01_auth_hardening/ has the schema.
  *
  */
 
