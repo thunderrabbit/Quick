@@ -25,7 +25,7 @@ $parser = new \JournalEntryParser($fullPath);
 $data = $parser->parse();
 
 // Store parsed data in session and redirect to editor
-$_SESSION['edit_post_data'] = $data;
+$mla_request->session['edit_post_data'] = $data;
 
 header("Location: /poster/");
 exit;

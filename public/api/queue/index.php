@@ -26,6 +26,7 @@ $appRoot = $matches[1];
 require_once $appRoot . '/classes/Mlaphp/Autoloader.php';
 $autoloader = new \Mlaphp\Autoloader();
 spl_autoload_register($autoloader->load(...));
+$mla_request = new \Mlaphp\Request();
 
 header('Content-Type: application/json');
 
@@ -35,11 +36,11 @@ $fail = function (int $code, string $message): never {
     exit;
 };
 
-if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
+if (($mla_request->server['REQUEST_METHOD'] ?? '') !== 'POST') {
     $fail(405, 'POST only.');
 }
 
-$token = $_SERVER['HTTP_X_QUICK_QUEUE_TOKEN'] ?? '';
+$token = $mla_request->server['HTTP_X_QUICK_QUEUE_TOKEN'] ?? '';
 if (!is_string($token) || $token === '') {
     $fail(401, 'Missing X-Quick-Queue-Token header.');
 }

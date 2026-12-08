@@ -56,10 +56,12 @@ class IsLoggedIn
      * message for it so a guesser cannot learn which logins exist.
      */
     public function attemptPasswordLogin(
+        \Mlaphp\Request $mla_request,
         string $email,
         #[\SensitiveParameter] string $password
     ): LoginResult {
-        $ip_address = is_string($_SERVER['REMOTE_ADDR'] ?? null) ? $_SERVER['REMOTE_ADDR'] : '';
+        $remote_addr = $mla_request->server['REMOTE_ADDR'] ?? null;
+        $ip_address = is_string($remote_addr) ? $remote_addr : '';
         // The attempt is counted here, before the password is looked at, so a
         // burst of parallel guesses cannot all slip in ahead of the first
         // failure. A refused guess must cost the attacker nothing in
@@ -74,7 +76,7 @@ class IsLoggedIn
         }
 
         $this->di_throttle->clearFailures($email);
-        $this->establishSession($user_id);
+        $this->establishSession($mla_request, $user_id);
         return LoginResult::Success;
     }
 
@@ -82,7 +84,7 @@ class IsLoggedIn
      * The one way to become logged in. Every authentication path must end by
      * calling this and nothing else, so no path can skip the fixation guard.
      */
-    private function establishSession(int $user_id): void
+    private function establishSession(\Mlaphp\Request $mla_request, int $user_id): void
     {
         // Fresh privilege level → fresh session id (fixation guard): a
         // pre-set session id must not survive the authentication boundary.
@@ -90,7 +92,7 @@ class IsLoggedIn
         // regenerate_id keeps the session data, so a CSRF token minted (or
         // fixated) before login would survive it. Drop it; the next page
         // render mints a fresh one.
-        unset($_SESSION[\Security\CSRFProtectaroo::FIELD]);
+        unset($mla_request->session[\Security\CSRFProtectaroo::FIELD]);
         $this->setAutoLoginCookie($user_id);
         $this->who_is_logged_in = $user_id;
     }

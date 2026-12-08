@@ -31,7 +31,7 @@ if ($mla_request->post) {
     if ($entry !== null && $entry['status'] === 'pending') {
         if ($action === 'open') {
             // Same keys parser.php produces, so /poster/ needs no changes.
-            $_SESSION['edit_post_data'] = [
+            $mla_request->session['edit_post_data'] = [
                 'title'        => $entry['title'],
                 'tags'         => $entry['tags'],
                 'date'         => '',
