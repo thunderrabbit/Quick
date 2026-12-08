@@ -315,6 +315,20 @@ which defines `LOGIN_PAGE` before including it.
   sibling subdomain cannot plant one. Two callers: `prepend.php` and
   `IsLoggedIn::logout()`. Over plain HTTP there is no session, so no form
   works; that is intended.
+- **Password as hex.** A posted password is read with
+  `Input\PasswordField::read($mla_request->post, 'pass')`, never straight from
+  the post array, and its `<input>` carries `data-send-as-hex` on a page that
+  loads `/js/send-as-hex.js`. DreamHost's firewall refuses some strong
+  passwords (a dollar sign, letters and a parenthesis look like PHP to rule
+  933180) and writes what it matched to the error log, so the script sends
+  each password as the hex of its UTF-8 bytes under `<name>_hex` and does not
+  send `<name>`. The field's name says which shape arrived; there is no marker
+  inside the value. The script works in the form's `formdata` event and never
+  touches the field, so a password manager saves what was typed. It is not
+  encryption. With JavaScript off the plain field is posted and can still meet
+  the firewall. Quick has one such form, the login form (`templates/login/index.tpl.php`,
+  which `/login/` and `prepend.php` both show); a new password form joins it in
+  the same deploy.
 - **Throttle.** `Auth\LoginThrottle`: 5 failures per login or 20 per IP in
   15 minutes. A missing `login_attempts` table means no throttle, not an error.
 - **DB access.** All of Quick's SQL goes through PDO (`Base::getPDO()`), in
