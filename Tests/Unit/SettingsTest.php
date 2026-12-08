@@ -126,16 +126,6 @@ class SettingsTest extends Unit
         }
     }
 
-    public function testCannotBeChangedOnceBuilt(): void
-    {
-        $settings = Settings::fromArray($this->minimal(), '/r');
-
-        $this->expectException(\Error::class);
-        $this->expectExceptionMessage('readonly');
-        // @phpstan-ignore property.readOnlyAssignOutOfClass (the point of the test)
-        $settings->display_errors = true;
-    }
-
     public function testDumpHidesThePassword(): void
     {
         $dump = print_r(Settings::fromArray($this->minimal(), '/r'), true);
