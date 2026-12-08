@@ -11,5 +11,7 @@ Tests/_envs/
 Tests/Support/_generated/*
 !Tests/Support/_generated/.gitkeep
 
-# live credentials; copy ConfigSample.php to this by hand on each server
+# live credentials: each server copies site_config.sample.php to this
+/site_config.php
+# the old per-server config, still read until a server converts
 /classes/Config.php
