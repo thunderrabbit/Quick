@@ -125,8 +125,7 @@ This creates a unique intersection of software development and narrative art whe
   `public/`) returns an array of only that server's values; copy
   `site_config.sample.php`. `Config\Loader::load($root)` turns it into a
   `Config\Settings`, the one type every class and page takes as `$config`.
-  `prepend.php`, `public/api/queue/index.php` and
-  `bin/get-next-story-word.php` are the three callers.
+  `prepend.php` and `public/api/queue/index.php` are the two callers.
 - **Settings carries every default**, so a key added there reaches every
   server with no file edit. Never read a setting with `?? default`; add it to
   `Settings` (constructor, `KEYS`, `fromArray()`) instead. A secret gets
@@ -148,9 +147,12 @@ This creates a unique intersection of software development and narrative art whe
   file still works until the server converts; remove the fallback only once
   every site has converted.
 - The Config classes are written for PHP 8.3, Quick's floor and its gate
-  image, not the template's 8.4 form. `bin/get-next-story-word.php` loads
-  them on the server unless it is given both `--story` and `--repo`, so the
-  `php` that runs it there must be 8.3 or newer.
+  image, not the template's 8.4 form.
+- `bin/get-next-story-word.php` does not load them. The server's
+  command-line `php` is older than the web's (8.2 on 2026-12-08) and cannot
+  parse typed class constants, so the tool reads `storyFile` and
+  `post_path_journal` straight from the array `site_config.php` returns.
+  Keep that tool, and every class it loads, on syntax PHP 8.2 can parse.
 
 ## Development Notes
 
