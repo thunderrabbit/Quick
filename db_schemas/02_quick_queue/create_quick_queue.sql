@@ -1,4 +1,4 @@
--- Quick Queue. Run by hand in phpMyAdmin on Quick's DB, at the same
+-- Quick Queue. Apply on /admin/migrations.php, at the same
 -- time as the Quick Queue code (Database\QuickQueueRepository and its
 -- callers) is deployed. Code without these tables = the intake API
 -- and the queue page fail. These tables without the code = nothing

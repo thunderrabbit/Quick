@@ -17,7 +17,7 @@ namespace Auth;
  * DATE_SUB) so the Unit suite can run it against an in-memory SQLite.
  *
  * A missing `login_attempts` table is treated as "no throttle": Quick's
- * schema is applied by hand (db_schemas/705_auth_hardening/), and bricking
+ * schema is applied by hand (db_schemas/01_auth_hardening/), and bricking
  * login until that happens would be worse than a window with no throttle.
  */
 class LoginThrottle

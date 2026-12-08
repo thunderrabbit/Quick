@@ -1,3 +1,6 @@
+-- Already live on DreamHost, run by hand before /admin/migrations.php
+-- existed: on that database MARK this file as applied, do not apply it.
+--
 -- mg #705. Run by hand in phpMyAdmin on Quick's DB. Safe to run before or
 -- after the code: Auth\LoginThrottle treats a missing table as "no throttle".
 CREATE TABLE `login_attempts` (
