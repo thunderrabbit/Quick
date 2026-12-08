@@ -17,7 +17,7 @@
 # Bypass in an emergency: git commit --no-verify
 set -euo pipefail
 
-IMAGE="standards-codeception-runner:php8.3"   # quick's php_target in standards-mcp repos.yaml
+IMAGE="standards-codeception-runner:php8.5"   # quick's php_target in standards-mcp repos.yaml
 ROOT="$(git rev-parse --show-toplevel)"
 cd "$ROOT"
 

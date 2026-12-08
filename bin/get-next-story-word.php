@@ -28,10 +28,11 @@ require_once $appRoot . "/classes/X0x0x0StoryParser.php";
 require_once $appRoot . "/classes/X0x0x0StoryStepper.php";
 
 // --- args ---
-$dryRun = in_array("--dry-run", $argv, true);
+$args = $argv ?? [];   // the ?? is for PHPStan on PHP 8.5
+$dryRun = in_array("--dry-run", $args, true);
 $storyOverride = null;
 $repoOverride  = null;
-foreach ($argv as $a) {
+foreach ($args as $a) {
     if (str_starts_with($a, "--story=")) {
         $storyOverride = substr($a, 8);
     }
