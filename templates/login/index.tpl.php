@@ -27,7 +27,7 @@
 
                         <div class="PageRow noborder">
                             <label for="req2">Password:</label>
-                            <div class="PageInput"><input type="password" name="pass" class="validate[required]" id="req2" /></div>
+                            <div class="PageInput"><input type="password" name="pass" data-send-as-hex class="validate[required]" id="req2" /></div>
                             <div class="fix"></div>
                         </div>
                         <div class="PageRow noborder">
@@ -39,5 +39,6 @@
             </div>
         </div>
         <div class="fix"></div>
+        <script src="/js/send-as-hex.js"></script>
     </body>
 </html>

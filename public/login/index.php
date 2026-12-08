@@ -27,10 +27,10 @@ if ($is_logged_in->isLoggedIn()) {
 $login_error = '';
 if ($mla_request->server['REQUEST_METHOD'] === 'POST') {
     $email = $mla_request->post['email'] ?? '';
-    $password = $mla_request->post['pass'] ?? '';
+    $password = \Input\PasswordField::read($mla_request->post, 'pass');
 
     $result = \Auth\LoginResult::BadCredentials;
-    if (is_string($email) && trim($email) !== '' && is_string($password) && $password !== '') {
+    if (is_string($email) && trim($email) !== '' && $password !== '') {
         $result = $is_logged_in->attemptPasswordLogin($mla_request, trim($email), $password);
     }
 
