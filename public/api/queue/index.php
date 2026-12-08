@@ -11,8 +11,9 @@
 // machine caller. This endpoint instead takes a presented credential:
 // the caller's own API token, in the X-Quick-Queue-Token header.
 //
-// - The token is per-LLM, revocable, and stored only as a SHA-256.
-// - The token IS the identity: queued_by_aiu is looked up from the
+// - A token belongs to one Quick agent, is made and revoked on
+//   /admin/, and is stored only as a SHA-256.
+// - The token IS the identity: quick_agent_id is looked up from the
 //   token, never read from the request body.
 // - A token can only enqueue. It cannot read entries, open the
 //   poster, save, or commit.
@@ -44,10 +45,11 @@ if (!is_string($token) || $token === '') {
 }
 
 $config = new \Config();
+$agents = new \Database\QuickAgentRepository(\Base::getPDO($config));
 $queue = new \Database\QuickQueueRepository(\Base::getPDO($config));
 
-$aiu = $queue->findAiuByTokenHash(hash('sha256', $token));
-if ($aiu === 0) {
+$quick_agent_id = $agents->findAgentIdByTokenHash(hash('sha256', $token));
+if ($quick_agent_id === 0) {
     $fail(401, 'Unknown or revoked token.');
 }
 
@@ -72,7 +74,7 @@ if ($title === '' && $content === '') {
 }
 
 $id = $queue->enqueue(
-    queued_by_aiu: $aiu,
+    quick_agent_id: $quick_agent_id,
     title: $title,
     tags: $tags,
     post_content: $content,
@@ -80,4 +82,4 @@ $id = $queue->enqueue(
 );
 
 http_response_code(201);
-echo json_encode(['quick_queue_id' => $id, 'queued_by_aiu' => $aiu, 'status' => 'pending']);
+echo json_encode(['quick_queue_id' => $id, 'quick_agent_id' => $quick_agent_id, 'status' => 'pending']);

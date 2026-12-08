@@ -22,10 +22,10 @@ class QuickQueueRepositoryTest extends Unit
         $this->pdo->setAttribute(\PDO::ATTR_ERRMODE, \PDO::ERRMODE_EXCEPTION);
         $this->pdo->setAttribute(\PDO::ATTR_DEFAULT_FETCH_MODE, \PDO::FETCH_ASSOC);
         $this->pdo->exec(
-            "CREATE TABLE quick_queue_tokens (
-                token_hash TEXT NOT NULL PRIMARY KEY,
-                aiu INTEGER NOT NULL,
-                revoked_at TEXT DEFAULT NULL
+            "CREATE TABLE quick_agents (
+                quick_agent_id INTEGER PRIMARY KEY AUTOINCREMENT,
+                name TEXT NOT NULL UNIQUE,
+                created_at TEXT NOT NULL
             )"
         );
         $this->pdo->exec(
@@ -35,7 +35,7 @@ class QuickQueueRepositoryTest extends Unit
                 tags TEXT NOT NULL DEFAULT '',
                 post_content TEXT NOT NULL,
                 source_url TEXT DEFAULT NULL,
-                queued_by_aiu INTEGER NOT NULL,
+                quick_agent_id INTEGER NOT NULL,
                 status TEXT NOT NULL DEFAULT 'pending',
                 created_at TEXT NOT NULL,
                 opened_at TEXT DEFAULT NULL,
@@ -44,11 +44,11 @@ class QuickQueueRepositoryTest extends Unit
             )"
         );
         $this->t0 = new \DateTimeImmutable('2026-12-08 12:00:00');
-        $ins = $this->pdo->prepare(
-            "INSERT INTO quick_queue_tokens (aiu, token_hash) VALUES (?, ?)"
+        $this->pdo->exec(
+            "INSERT INTO quick_agents (quick_agent_id, name, created_at) VALUES
+                (1, 'Muse', '2026-12-08 12:00:00'),
+                (2, 'qlaude', '2026-12-08 12:00:00')"
         );
-        $ins->execute([76, hash('sha256', 'token-for-muse')]);
-        $ins->execute([55, hash('sha256', 'token-for-qlaude')]);
     }
 
     private function at(int $days_after_t0): \Database\QuickQueueRepository
@@ -59,43 +59,23 @@ class QuickQueueRepositoryTest extends Unit
         );
     }
 
-    public function testTokenMapsToItsAiu(): void
+    public function testPendingListsOldestFirstWithItsAgent(): void
     {
         $repo = $this->at(0);
-        $this->assertSame(76, $repo->findAiuByTokenHash(hash('sha256', 'token-for-muse')));
-        $this->assertSame(55, $repo->findAiuByTokenHash(hash('sha256', 'token-for-qlaude')));
-    }
-
-    public function testUnknownTokenIsNobody(): void
-    {
-        $this->assertSame(0, $this->at(0)->findAiuByTokenHash(hash('sha256', 'no-such-token')));
-    }
-
-    public function testRevokedTokenIsNobody(): void
-    {
-        $this->pdo->exec(
-            "UPDATE quick_queue_tokens SET revoked_at = '2026-12-08 12:00:00'
-             WHERE aiu = 76"
-        );
-        $this->assertSame(0, $this->at(0)->findAiuByTokenHash(hash('sha256', 'token-for-muse')));
-    }
-
-    public function testPendingListsOldestFirstWithAiuStamped(): void
-    {
-        $repo = $this->at(0);
-        $repo->enqueue(76, 'First video', '', 'content one', 'https://youtu.be/ONE');
-        $repo->enqueue(55, 'Second video', '', 'content two', null);
+        $repo->enqueue(1, 'First video', '', 'content one', 'https://youtu.be/ONE');
+        $repo->enqueue(2, 'Second video', '', 'content two', null);
         $pending = $repo->listPending();
         $this->assertCount(2, $pending);
         $this->assertSame('First video', $pending[0]['title']);
-        $this->assertSame(76, $pending[0]['queued_by_aiu']);
-        $this->assertSame(55, $pending[1]['queued_by_aiu']);
+        $this->assertSame(1, $pending[0]['quick_agent_id']);
+        $this->assertSame('Muse', $pending[0]['agent_name']);
+        $this->assertSame('qlaude', $pending[1]['agent_name']);
     }
 
     public function testOpeningDoesNotFinishAnEntry(): void
     {
         $repo = $this->at(0);
-        $id = $repo->enqueue(76, 'A video', '', 'content', null);
+        $id = $repo->enqueue(1, 'A video', '', 'content', null);
         $repo->markOpened($id);
         $entry = $repo->get($id);
         $this->assertNotNull($entry);
@@ -107,8 +87,8 @@ class QuickQueueRepositoryTest extends Unit
     public function testDoneAndDiscardLeaveThePendingList(): void
     {
         $repo = $this->at(0);
-        $done = $repo->enqueue(76, 'Done one', '', 'content', null);
-        $binned = $repo->enqueue(76, 'Binned one', '', 'content', null);
+        $done = $repo->enqueue(1, 'Done one', '', 'content', null);
+        $binned = $repo->enqueue(1, 'Binned one', '', 'content', null);
         $repo->markDone($done);
         $repo->markDiscarded($binned);
         $this->assertCount(0, $repo->listPending());
@@ -118,7 +98,7 @@ class QuickQueueRepositoryTest extends Unit
 
     public function testPendingEntriesExpireAfterThirtyDays(): void
     {
-        $id = $this->at(0)->enqueue(76, 'Forgotten video', '', 'content', null);
+        $id = $this->at(0)->enqueue(1, 'Forgotten video', '', 'content', null);
         $this->assertCount(0, $this->at(31)->listPending());
         $this->at(31)->purgeExpired();
         $this->assertNull($this->at(31)->get($id));
