@@ -17,8 +17,8 @@ $repositoryPath = $config->post_path_journal;
 // Change directory to the repository path
 chdir(directory: $repositoryPath);
 
-// The form posts its debug level; a plain page load takes it from the URL.
-$debugSent = $mla_request->post ? ($mla_request->post['debug'] ?? 0) : ($mla_request->get['debug'] ?? 0);
+// The form posts its debug level; a plain page load has none.
+$debugSent = $mla_request->post['debug'] ?? 0;
 $debugLevel = is_numeric($debugSent) ? (int) $debugSent : 0;
 
 if ($mla_request->post) {

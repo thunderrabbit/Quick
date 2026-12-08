@@ -12,8 +12,7 @@ include_once $matches[1] . '/prepend.php';
 
 $page = new \Template(config: $config, csrf: $csrfProtect);
 
-$debugSent = $mla_request->get['debug'] ?? 0;
-$debug = is_numeric($debugSent) ? (int) $debugSent : 0;
+$debug = 0;
 
 $yearSent = $mla_request->get['year'] ?? null;
 $monthSent = $mla_request->get['month'] ?? null;
@@ -29,31 +28,12 @@ $pagination_dates = \Utilities::getNavigationDates(year: $year, month: $month);
 
 $pagination_html = \Utilities::renderPaginationLinks(pagination_dates: $pagination_dates);
 
-if ($debug >= 1) {
-    echo "<div style='background:#eef;padding:10px;margin-bottom:1em;'>";
-    echo "<strong>Debug info:</strong><br>";
-    echo "Year: $year<br>";
-    echo "Month: $month<br>";
-}
-
 $lister = new \JournalEntryLister(
     journalRoot: $config->post_path_journal,
     debugLevel: $debug,
 );
 
-if ($debug >= 5) {
-    \PrintRob\Debug::printRob($lister, false);
-}
-
 $entries = $lister->listEntries(year: $year, month: $month);
-
-if ($debug >= 1) {
-    echo "Found " . count($entries) . " entries.<br>";
-    if ($debug >= 3) {
-        \PrintRob\Debug::printRob($entries, false);
-    }
-    echo "</div>";
-}
 
 $page->set(name: "year", value: $year);
 $page->set(name: "month", value: $month);

@@ -15,11 +15,7 @@ include_once $matches[1] . '/prepend.php';
 // Use the repository path from the config
 $repositoryPath = $config->post_path_journal;
 
-$debugSent = $mla_request->get['debug'] ?? 0;
-$debugLevel = is_numeric($debugSent) ? (int) $debugSent : 0;
-if ($debugLevel > 0) {
-    echo "<pre>Debug Level: $debugLevel</pre>";
-}
+$debugLevel = 0;
 
 // Change directory to the repository path
 chdir(directory: $repositoryPath);

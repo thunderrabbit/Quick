@@ -92,7 +92,6 @@ This creates a unique intersection of software development and narrative art whe
 
 ### Critical Implementation Details
 - **Story Synchronization**: If commits get out of sync with the story, detailed recovery instructions are provided
-- **Debug Levels**: Use `?debug=1-6` to troubleshoot story matching issues
 - **Directory Dependencies**: Story file path and git repository must be properly configured
 - **Word Boundary Handling**: Properly splits multi-word lines and handles punctuation
 - **Commit Message Constraints**: Uses git-compatible characters including full-width space for empty lines
@@ -225,8 +224,6 @@ the stack trace (a trace carries arguments). `$display_errors = true` in
 `Config.php` calls `show()` and puts everything back on screen. Never set that
 on a site strangers can reach, and never `ini_set('display_errors', ...)`
 anywhere else.
-
-Set `?debug=N` parameter in URLs to enable debug output (where N is debug level 1-6). Higher levels show more verbose output.
 
 ### Security headers
 
