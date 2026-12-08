@@ -60,8 +60,8 @@ $date = ""; // keep set() from crying
 $tags = ""; // keep set() from crying
 $text = "";
 
-$editData = $_SESSION['edit_post_data'] ?? null;   // Grab parsed data
-unset($_SESSION['edit_post_data']);                // Prevent reloading on refresh
+$editData = $mla_request->session['edit_post_data'] ?? null;   // Grab parsed data
+unset($mla_request->session['edit_post_data']);   // Prevent reloading on refresh
 
 // parser.php stores an array of strings; anything else counts as empty.
 if (is_array($editData)) {
