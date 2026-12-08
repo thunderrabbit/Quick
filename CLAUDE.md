@@ -228,6 +228,18 @@ anywhere else.
 
 Set `?debug=N` parameter in URLs to enable debug output (where N is debug level 1-6). Higher levels show more verbose output.
 
+### Security headers
+
+`Security\Headers::send()` sends five headers on every response: `X-Content-Type-Options: nosniff`,
+`Content-Security-Policy: frame-ancestors 'none'; base-uri 'self'`, `X-Frame-Options: DENY`,
+`Referrer-Policy: same-origin` and `Strict-Transport-Security: max-age=31536000`. The values live in
+`Headers::all()`. `prepend.php` calls `send()` right after the autoloader, before any output (so the
+login form and the error pages carry them), and `public/api/queue/index.php`, which runs without
+`prepend.php`, calls it too. A new entry point that skips `prepend.php` must do the same. There is no
+`script-src`, because the templates carry inline scripts. HSTS has no `includeSubDomains`: a site must
+not decide that for hosts it does not run. The popup to badmin (mg #706) is a window, not a frame, so
+`frame-ancestors` does not touch it.
+
 ### Authentication
 
 Ported from new-DH-user-site in mg #705 (rounds 1 + 2 of the

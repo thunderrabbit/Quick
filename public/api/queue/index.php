@@ -26,6 +26,9 @@ $appRoot = $matches[1];
 require_once $appRoot . '/classes/Mlaphp/Autoloader.php';
 $autoloader = new \Mlaphp\Autoloader();
 spl_autoload_register($autoloader->load(...));
+
+// This entry point runs without prepend.php, so it sends the headers itself.
+\Security\Headers::send();
 $mla_request = new \Mlaphp\Request();
 
 header('Content-Type: application/json');

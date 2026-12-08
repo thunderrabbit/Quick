@@ -2,15 +2,16 @@
 
 const SEMVER = "1.0.0";
 
-// No site may put Quick in a frame, so nobody can overlay a fake page on the
-// Commit or Save button (clickjacking). This restricts framing only, not
-// scripts, and a popup window (mg #706) is not a frame.
-header("Content-Security-Policy: frame-ancestors 'none'");
-
 require_once __DIR__ . '/classes/Mlaphp/Autoloader.php';
 // create autoloader instance and register the method with SPL
 $autoloader = new \Mlaphp\Autoloader();
 spl_autoload_register(array($autoloader, 'load'));
+
+// The headers every page sends, error pages included, so they go out before
+// anything can print. Among them, no site may put Quick in a frame (so nobody
+// can overlay a fake page on the Commit or Save button). That restricts
+// framing only, not scripts, and a popup window (mg #706) is not a frame.
+\Security\Headers::send();
 
 // Report everything, but to DreamHost's PHP error log, not the page: errors
 // shown on screen leak paths, SQL and config to whoever triggers them. An
