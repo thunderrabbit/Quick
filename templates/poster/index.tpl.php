@@ -215,6 +215,7 @@
             <p><a href="https://quick.robnugen.com">https://quick.robnugen.com</a>
                 <br><a href="https://quick.robnugen.com/list/">https://quick.robnugen.com/list/</a>
                 <br><a href="https://quick.robnugen.com/queue/">https://quick.robnugen.com/queue/</a>
+                <br><a href="https://quick.robnugen.com/admin/">https://quick.robnugen.com/admin/</a>
 	        <br><a href="https://www.robnugen.com/journal/preformatted_journal_index_writer.pl">https://www.robnugen.com/journal/preformatted_journal_index_writer.pl</a>
                 <br><a href="https://robnugen.com/journal">https://robnugen.com/journal</a>
                 <br><a href="https://badmin.robnugen.com">https://badmin.robnugen.com</a>
