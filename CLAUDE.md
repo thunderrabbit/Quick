@@ -121,10 +121,36 @@ This creates a unique intersection of software development and narrative art whe
 5. Git operations are automated with retry logic and error handling
 
 ### Configuration
-- Uses a `Config` class (config file not in repo)
-- Database configuration via `Config` object
-- Git repository path configured in `$config->post_path_journal`
-- **STORY FILE**: Critical master story file path in `$config->storyFile` - contains the complete narrative that drives all commit messages
+- `site_config.php` in the project root (gitignored, one per server, above
+  `public/`) returns an array of only that server's values; copy
+  `site_config.sample.php`. `Config\Loader::load($root)` turns it into a
+  `Config\Settings`, the one type every class and page takes as `$config`.
+  `prepend.php`, `public/api/queue/index.php` and
+  `bin/get-next-story-word.php` are the three callers.
+- **Settings carries every default**, so a key added there reaches every
+  server with no file edit. Never read a setting with `?? default`; add it to
+  `Settings` (constructor, `KEYS`, `fromArray()`) instead. A secret gets
+  `#[\SensitiveParameter]` and a line in `__debugInfo()`.
+- Required: `dbHost`, `dbName`, `dbUser`, `dbPass`, `post_path_journal` (the
+  journal repo the poster writes and commits into) and `storyFile` (the
+  master story file that drives every commit message). Optional:
+  `display_errors` (false) and `domain_name` (''; read nowhere, kept so an
+  old Config.php that sets it converts).
+- It is `final readonly`: nothing later in a request can flip
+  `display_errors`. It refuses an unknown key, an empty credential or path,
+  and a wrong type. A refused config answers 503 (the CLI tool exits 1) and
+  the error log names the key, never its value; `__debugInfo()` hides
+  `dbPass`.
+- `app_path` is never configured: it is the root the loader was given.
+- A server without `site_config.php` falls back to the old
+  `classes/Config.php` (the global class `Config`, `Loader::LEGACY_FILE` and
+  `LEGACY_CLASS`), its unknown properties and its `app_path` dropped. That
+  file still works until the server converts; remove the fallback only once
+  every site has converted.
+- The Config classes are written for PHP 8.3, Quick's floor and its gate
+  image, not the template's 8.4 form. `bin/get-next-story-word.php` loads
+  them on the server unless it is given both `--story` and `--repo`, so the
+  `php` that runs it there must be 8.3 or newer.
 
 ## Development Notes
 
@@ -220,8 +246,8 @@ nothing.
 **Errors are hidden by default.** `Security\ErrorOutput::hide()` runs right
 after the autoloader in `prepend.php`: errors go to DreamHost's error log, and
 an uncaught exception gets a plain 500 page and a one-line log entry without
-the stack trace (a trace carries arguments). `$display_errors = true` in
-`Config.php` calls `show()` and puts everything back on screen. Never set that
+the stack trace (a trace carries arguments). `'display_errors' => true` in
+`site_config.php` calls `show()` and puts everything back on screen. Never set that
 on a site strangers can reach, and never `ini_set('display_errors', ...)`
 anywhere else.
 

@@ -19,10 +19,3 @@ spl_autoload_register(function ($class) use ($projectRoot): void {
         require_once $file;
     }
 });
-
-// The real Config.php lives only on DreamHost (not in the repo); on Lemur 13
-// and in the runner image only the sample exists. Prefer a real Config,
-// else load the sample, which declares the same \Config class.
-if (!class_exists(\Config::class)) {
-    require_once $projectRoot . '/classes/ConfigSample.php';
-}

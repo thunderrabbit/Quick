@@ -9,14 +9,13 @@ use Codeception\Test\Unit;
 class JournalEntryPosterTest extends Unit
 {
     private string $journal;
-    private \Config $config;
+    private \Config\Settings $config;
 
     protected function _before(): void
     {
         $this->journal = sys_get_temp_dir() . '/quick-journal-' . bin2hex(random_bytes(6));
         mkdir($this->journal, 0700);
-        $this->config = new \Config();
-        $this->config->post_path_journal = $this->journal;
+        $this->config = TestSettings::at(dirname(__DIR__, 2), $this->journal);
     }
 
     protected function _after(): void

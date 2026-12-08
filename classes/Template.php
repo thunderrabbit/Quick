@@ -15,7 +15,7 @@ class Template
      *        writes <?= $csrf->field() ?>, a fetch() caller json_encode($csrf->getToken()).
      */
     public function __construct(
-        \Config $config,
+        \Config\Settings $config,
         private readonly \Security\CSRFProtectaroo $csrf,
     ) {
         $this->template_location = "{$config->app_path}/templates";

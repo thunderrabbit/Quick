@@ -91,7 +91,7 @@ HTML;
         <br>Here is the git log entries:<br>
         <pre>$logSnippet</pre>
         <p>If the above looks way off, then probably it's being run in the wrong directory.</p>
-        <br>Check the paths in class/Config.php
+        <br>Check post_path_journal and storyFile in site_config.php
         <ol>
             <li>From Lemur, `ssh bfr`</li>
             <li>On bfr, `cd Quick`</li>

@@ -38,13 +38,19 @@ if (!$csrfProtect->validateRequest()) {
     exit;
 }
 
-// classes/Config.php is not in the repo. When it is missing the autoloader
-// throws \Exception; that is left uncaught on purpose, so ErrorOutput gives
-// the visitor a 500 and the missing path goes to the error log, not the page.
-$config = new \Config();
+// site_config.php (or, until the server converts, the old classes/Config.php)
+// is not in the repo. See Config\Loader.
+try {
+    $config = \Config\Loader::load(__DIR__);
+} catch (\Config\EConfigInvalid $e) {
+    // Names the file or key, never a value, and the path is ours: log, don't show.
+    error_log("Couldn't load config: " . $e->getMessage());
+    http_response_code(503);
+    echo "<h1>Site unavailable</h1><p>This site is not configured yet.</p>";
+    exit;
+}
 
-// @phpstan-ignore nullCoalesce.property (an older Config.php may not declare it)
-if ($config->display_errors ?? false) {
+if ($config->display_errors) {
     \Security\ErrorOutput::show();
 }
 

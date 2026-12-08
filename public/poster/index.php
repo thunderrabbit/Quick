@@ -7,7 +7,7 @@ if (!preg_match('#^(/home/[^/]+/[^/]+)#', __DIR__, $matches)) {
 }
 include_once $matches[1] . '/prepend.php';
 // prepend.php creates these; PHPStan can't follow a computed include path.
-/** @var \Config $config */
+/** @var \Config\Settings $config */
 /** @var \Mlaphp\Request $mla_request */
 /** @var \Security\CSRFProtectaroo $csrfProtect */
 

@@ -9,8 +9,8 @@ namespace Security;
  * to see them.
  *
  * hide() is the first thing prepend.php does after the autoloader, before
- * Config.php is read, so nothing is ever on screen by accident. show() undoes
- * it for a site whose Config sets $display_errors = true.
+ * the config is read, so nothing is ever on screen by accident. show() undoes
+ * it for a site whose config sets display_errors to true.
  *
  * Hidden, an uncaught exception is logged as one line (class, message, file
  * and line) and the visitor gets PAGE. The stack trace is left out of the log

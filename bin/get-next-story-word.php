@@ -12,9 +12,9 @@
 //
 // Flags (for safe testing off-server):
 //   --dry-run            skip the git pull/push sync; just print the step
-//   --story=/path        override the story file (else Config->storyFile)
-//   --repo=/path         override the journal repo (else Config->post_path_journal)
-// With both --story and --repo given, Config is never loaded (testable on Lemur).
+//   --story=/path        override the story file (else the config's storyFile)
+//   --repo=/path         override the journal repo (else the config's post_path_journal)
+// With both --story and --repo given, the config is never loaded (testable on Lemur).
 
 ini_set("display_errors", "stderr");   // keep stdout clean for the parseable step
 error_reporting(E_ALL);
@@ -45,7 +45,13 @@ if ($storyOverride !== null && $repoOverride !== null) {
     $repositoryPath = $repoOverride;
 } else {
     chdir($appRoot);
-    $config = new \Config();
+    try {
+        $config = \Config\Loader::load($appRoot);
+    } catch (\Config\EConfigInvalid $e) {
+        // Names the file or key, never a value. stderr, so stdout stays parseable.
+        fwrite(STDERR, "Couldn't load config: " . $e->getMessage() . "\n");
+        exit(1);
+    }
     $storyFile      = $storyOverride ?? $config->storyFile;
     $repositoryPath = $repoOverride  ?? $config->post_path_journal;
 }
