@@ -14,7 +14,7 @@ class JournalEntryPoster
      * @param array<int|string, mixed> $post_array the posted form
      * @return bool true if post was created
      */
-    public function createPost(\Config $config, array $post_array): bool
+    public function createPost(\Config\Settings $config, array $post_array): bool
     {
         if ($this->debug > 2) {
             \PrintRob\Debug::printRob(object: "inside createPost", exit: false);
@@ -127,7 +127,7 @@ class JournalEntryPoster
         return new DateTime(datetime: $dayOnly ?? $date);
     }
 
-    private function createFilePath(string $title, string $date, \Config $config): string
+    private function createFilePath(string $title, string $date, \Config\Settings $config): string
     {
         $url_title = $this->createUrlTitle(title: $title);
         // Parse $date = 'Saturday 3 February 2024 JST' to date so we can get numeric year month and day

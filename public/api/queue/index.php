@@ -48,7 +48,13 @@ if (!is_string($token) || $token === '') {
     $fail(401, 'Missing X-Quick-Queue-Token header.');
 }
 
-$config = new \Config();
+try {
+    $config = \Config\Loader::load($appRoot);
+} catch (\Config\EConfigInvalid $e) {
+    // Names the file or key, never a value: log it, don't send it.
+    error_log("Couldn't load config: " . $e->getMessage());
+    $fail(503, 'Quick is not configured.');
+}
 $agents = new \Database\QuickAgentRepository(\Base::getPDO($config));
 $queue = new \Database\QuickQueueRepository(\Base::getPDO($config));
 

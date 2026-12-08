@@ -10,7 +10,7 @@ class Base
      * Database\PasswordRepository) keep their SQL portable, so the unit suite
      * runs it on an in-memory SQLite.
      */
-    public static function getPDO(Config $config): \PDO
+    public static function getPDO(\Config\Settings $config): \PDO
     {
         self::$pdo ??= new \PDO(
             "mysql:host={$config->dbHost};dbname={$config->dbName};charset=utf8mb4",

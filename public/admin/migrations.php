@@ -18,7 +18,7 @@ if (!preg_match('#^(/home/[^/]+/[^/]+)#', __DIR__, $matches)) {
     throw new RuntimeException('Quick must be served from under /home/<user>/<domain>/');
 }
 include_once $matches[1] . '/prepend.php';
-/** @var \Config $config */
+/** @var \Config\Settings $config */
 /** @var \Mlaphp\Request $mla_request */
 /** @var \Security\CSRFProtectaroo $csrfProtect */
 
