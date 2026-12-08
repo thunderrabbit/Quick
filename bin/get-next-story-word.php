@@ -45,15 +45,28 @@ if ($storyOverride !== null && $repoOverride !== null) {
     $repositoryPath = $repoOverride;
 } else {
     chdir($appRoot);
-    try {
-        $config = \Config\Loader::load($appRoot);
-    } catch (\Config\EConfigInvalid $e) {
-        // Names the file or key, never a value. stderr, so stdout stays parseable.
-        fwrite(STDERR, "Couldn't load config: " . $e->getMessage() . "\n");
+    // The server's command-line php is older than the web's (8.2 on
+    // 2026-12-08) and cannot parse Config\Loader or Config\Settings, so this
+    // reads the two paths it needs straight from the array site_config.php
+    // returns. Messages name the file or key, never a value, and go to
+    // stderr so stdout stays parseable.
+    $configFile = $appRoot . "/site_config.php";
+    if (!is_file($configFile)) {
+        fwrite(STDERR, "Couldn't load config: no site_config.php in $appRoot\n");
         exit(1);
     }
-    $storyFile      = $storyOverride ?? $config->storyFile;
-    $repositoryPath = $repoOverride  ?? $config->post_path_journal;
+    $siteConfig = require $configFile;
+    $configured = [];
+    foreach (["storyFile", "post_path_journal"] as $key) {
+        $value = is_array($siteConfig) ? ($siteConfig[$key] ?? null) : null;
+        if (!is_string($value) || trim($value) === "") {
+            fwrite(STDERR, "Couldn't load config: '$key' is missing from site_config.php\n");
+            exit(1);
+        }
+        $configured[$key] = $value;
+    }
+    $storyFile      = $storyOverride ?? $configured["storyFile"];
+    $repositoryPath = $repoOverride  ?? $configured["post_path_journal"];
 }
 
 chdir($repositoryPath);
