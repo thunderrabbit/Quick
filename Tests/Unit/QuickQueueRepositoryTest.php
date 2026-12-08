@@ -88,8 +88,8 @@ class QuickQueueRepositoryTest extends Unit
         $pending = $repo->listPending();
         $this->assertCount(2, $pending);
         $this->assertSame('First video', $pending[0]['title']);
-        $this->assertSame(76, (int) $pending[0]['queued_by_aiu']);
-        $this->assertSame(55, (int) $pending[1]['queued_by_aiu']);
+        $this->assertSame(76, $pending[0]['queued_by_aiu']);
+        $this->assertSame(55, $pending[1]['queued_by_aiu']);
     }
 
     public function testOpeningDoesNotFinishAnEntry(): void

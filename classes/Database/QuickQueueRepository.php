@@ -26,6 +26,13 @@ namespace Database;
  * `cookies` table (see CookieRepository). Timestamps are computed in
  * PHP and the SQL kept portable so the local test can drive this on
  * an in-memory SQLite.
+ *
+ * @phpstan-type QueueEntry array{
+ *     id: int, title: string, tags: string, post_content: string,
+ *     source_url: ?string, queued_by_aiu: int, status: string,
+ *     created_at: string, opened_at: ?string, finished_at: ?string,
+ *     expires_at: string,
+ * }
  */
 class QuickQueueRepository
 {
@@ -89,7 +96,7 @@ class QuickQueueRepository
      * Pending entries, oldest first — Rob works the queue in the order
      * the videos arrived.
      *
-     * @return list<array<string, mixed>>
+     * @return list<QueueEntry>
      */
     public function listPending(): array
     {
@@ -99,13 +106,13 @@ class QuickQueueRepository
              ORDER BY `created_at` ASC, `id` ASC"
         );
         $stmt->execute([$this->format($this->now)]);
-        return $stmt->fetchAll();
+        return array_values(array_map(self::entry(...), $stmt->fetchAll()));
     }
 
     /**
      * One entry by id, whatever its status, or null.
      *
-     * @return array<string, mixed>|null
+     * @return QueueEntry|null
      */
     public function get(int $id): ?array
     {
@@ -114,7 +121,7 @@ class QuickQueueRepository
         );
         $stmt->execute([$id]);
         $row = $stmt->fetch();
-        return $row === false ? null : $row;
+        return $row === false ? null : self::entry($row);
     }
 
     /** Rob loaded this entry into the poster. It stays pending. */
@@ -154,6 +161,32 @@ class QuickQueueRepository
             "DELETE FROM `quick_queue` WHERE `status` = 'pending' AND `expires_at` <= ?"
         );
         $stmt->execute([$this->format($this->now)]);
+    }
+
+    /**
+     * One fetched row with every column given its type. The driver hands
+     * back strings (MySQL) or a mix (SQLite); callers get one shape.
+     *
+     * @return QueueEntry
+     */
+    private static function entry(mixed $row): array
+    {
+        $row = is_array($row) ? $row : [];
+        $text = fn(string $column): string => is_scalar($row[$column] ?? null) ? (string) $row[$column] : '';
+        $textOrNull = fn(string $column): ?string => isset($row[$column]) ? $text($column) : null;
+        return [
+            'id'            => (int) $text('id'),
+            'title'         => $text('title'),
+            'tags'          => $text('tags'),
+            'post_content'  => $text('post_content'),
+            'source_url'    => $textOrNull('source_url'),
+            'queued_by_aiu' => (int) $text('queued_by_aiu'),
+            'status'        => $text('status'),
+            'created_at'    => $text('created_at'),
+            'opened_at'     => $textOrNull('opened_at'),
+            'finished_at'   => $textOrNull('finished_at'),
+            'expires_at'    => $text('expires_at'),
+        ];
     }
 
     private function format(\DateTimeImmutable $when): string

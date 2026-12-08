@@ -28,15 +28,15 @@ if ($mla_request->post) {
     $id = is_numeric($idRaw) ? (int) $idRaw : 0;
     $entry = $id > 0 ? $queue->get($id) : null;
 
-    if ($entry !== null && ($entry['status'] ?? '') === 'pending') {
+    if ($entry !== null && $entry['status'] === 'pending') {
         if ($action === 'open') {
             // Same keys parser.php produces, so /poster/ needs no changes.
             $_SESSION['edit_post_data'] = [
-                'title'        => (string) $entry['title'],
-                'tags'         => (string) $entry['tags'],
+                'title'        => $entry['title'],
+                'tags'         => $entry['tags'],
                 'date'         => '',
                 'time'         => '',
-                'post_content' => (string) $entry['post_content'],
+                'post_content' => $entry['post_content'],
             ];
             $queue->markOpened($id);
             header('Location: /poster/');
